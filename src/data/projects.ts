@@ -1,16 +1,15 @@
-/**
- * Os projetos reais, em produção ou entregues.
- *
- * Regra deste arquivo: nenhum número aqui é estimado. Cada um foi contado no código
- * (rotas, tabelas, migrations, testes, componentes) ou lido do painel do serviço.
- * Se um dado não pôde ser conferido, ele não entra.
- *
- * Sistemas internos (CRM, painéis) não recebem link: quem clica cai numa tela de
- * login e desiste. A prova deles é a imagem — capturada da interface real, com
- * dados de demonstração no lugar dos dados de cliente.
- */
+import { adStudio } from './adStudio';
+import { otherWork } from './otherWork';
+import { legacyPreviews } from './legacyPreviews';
+import { shops } from './shops';
+import { featuredAdditions } from './featuredAdditions';
 
-export type ProjectStatus = 'producao' | 'entregue' | 'interno';
+/**
+ * Contagens conferidas nos repositórios locais em 25/12/2026.
+ * Os números descrevem o escopo do trabalho. Protótipos têm status próprio.
+ * Somente sites públicos e bibliotecas abertas recebem links externos.
+ */
+export type ProjectStatus = 'producao' | 'entregue' | 'interno' | 'prototipo';
 
 export interface ProjectLink {
   label: string;
@@ -31,6 +30,39 @@ export interface ProjectMetric {
   label: string;
 }
 
+export interface ProjectStep {
+  icon:
+    | 'bag'
+    | 'calendar'
+    | 'chat'
+    | 'store'
+    | 'phone'
+    | 'file'
+    | 'check'
+    | 'bell'
+    | 'truck'
+    | 'card'
+    | 'type'
+    | 'palette'
+    | 'shirt'
+    | 'ticket'
+    | 'scan'
+    | 'pin'
+    | 'compare'
+    | 'laptop'
+    | 'box'
+    | 'sliders'
+    | 'music'
+    | 'chart'
+    | 'bookmark'
+    | 'glasses';
+  label: string;
+  title: string;
+  text: string;
+  /** Índice na galeria somente quando existe uma imagem compatível com a etapa. */
+  image?: number;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -41,10 +73,9 @@ export interface Project {
   status: ProjectStatus;
   /** o problema de negócio, sem jargão */
   problem: string;
-  /** o que o sistema faz */
-  features: string[];
-  /** a decisão técnica que vale contar */
-  decision?: string;
+  steps: [ProjectStep, ProjectStep, ProjectStep];
+  question: string;
+  decision: string;
   stack: string[];
   metrics?: ProjectMetric[];
   images?: ProjectImage[];
@@ -58,271 +89,622 @@ export const STATUS_LABEL: Record<ProjectStatus, string> = {
   producao: 'Em produção',
   entregue: 'Entregue',
   interno: 'Sistema interno',
+  prototipo: 'Protótipo',
 };
 
 export const projects: Project[] = [
   {
     slug: 'isafe-crm',
     name: 'iSafe CRM',
-    tagline: 'Acompanha o cliente do 3º ao 365º dia depois da compra, pelo WhatsApp oficial.',
-    category: 'CRM & Automação',
-    period: 'abr/2026 — atual',
+    tagline: 'Um ano de acompanhamento pelo WhatsApp após a compra.',
+    category: 'Pós-venda e atendimento',
+    period: 'Desde abr/2026',
     status: 'producao',
     featured: true,
     problem:
-      'Uma loja vende um iPhone de oito mil reais e o cliente vai embora. O próximo contato é daqui a dois anos — se houver. O pós-venda não existia e ninguém media isso: a venda acabava na nota fiscal.',
-    features: [
-      'Jornada automática por cliente, do D+3 ao D+365, montada a partir dos pedidos do ERP Bling',
-      'Cada etapa é uma mensagem no WhatsApp oficial da Meta — dica de uso, dica avançada, prova social, oferta de acessório compatível, semente de upgrade e aniversário de compra',
-      'A mensagem depende do que a pessoa comprou, de quanto tempo faz e se ela já respondeu antes — não é disparo em massa',
-      'Tela de custo e ROI: o preço que a Meta cobra por conversa, convertido pela cotação do dia do envio e somado por automação',
-      'Controle de acesso por categoria de usuário — quem é do atendimento não vê custo',
-      'Caixa de entrada com as respostas dos clientes e as quatro etapas de entrega (aceito, entregue, lido, falhou)',
+      'Quem comprou precisa de uma dica de uso? Já respondeu? A equipe precisava descobrir isso sem procurar em várias conversas.',
+    steps: [
+      {
+        icon: 'bag',
+        label: 'Venda',
+        title: 'A loja registra a compra',
+        text: 'O pedido vem do Bling, o sistema de vendas da loja. O produto comprado define quais mensagens vão ajudar aquele cliente.',
+        image: 0,
+      },
+      {
+        icon: 'calendar',
+        label: 'Agenda',
+        title: 'Cada contato tem sua hora',
+        text: 'O painel mostra quando falar com o cliente, o que já foi enviado e quais pedidos ainda precisam de atenção.',
+        image: 1,
+      },
+      {
+        icon: 'chat',
+        label: 'Retorno',
+        title: 'A equipe vê quem respondeu',
+        text: 'As respostas do WhatsApp ficam junto do pedido. A equipe também vê se a mensagem chegou, foi lida ou falhou.',
+        image: 0,
+      },
     ],
+    question: 'Como evitar mensagens repetidas?',
     decision:
-      'O bug mais caro do projeto não derrubou nada: mandou a mesma mensagem duas vezes para o mesmo cliente. Dois ciclos do agendador liam a mesma fila antes de qualquer um marcar como enviado — SELECT não bloqueia nada. A correção veio em camadas: advisory lock no PostgreSQL (o segundo processo desiste, porque mensagem atrasada é melhor que mensagem repetida), restrição UNIQUE em cliente + etapa + pedido como defesa que não depende de eu lembrar, e o registro do envio na mesma transação do envio. Em sistema que fala com gente, idempotência é requisito de produto.',
-    stack: ['Node.js', 'Express', 'PostgreSQL', 'React', 'TypeScript', 'Docker', 'Meta Cloud API', 'Bling ERP'],
+      'Criei uma fila única de envio. Antes de mandar uma mensagem, o sistema marca que já está cuidando dela. Se outra rotina tentar enviar a mesma mensagem, ela encontra essa marca e para.',
+    stack: ['Node.js', 'PostgreSQL', 'React', 'TypeScript', 'WhatsApp Cloud API', 'Bling'],
     metrics: [
-      { value: '22', label: 'módulos de API' },
-      { value: '43', label: 'tabelas' },
-      { value: '20', label: 'telas de painel' },
-      { value: '48', label: 'migrations versionadas' },
-      { value: '504', label: 'testes automatizados' },
+      { value: '365', label: 'dias de acompanhamento' },
+      { value: '35', label: 'telas do sistema' },
     ],
     images: [
-      { src: '/projetos/crm-dashboard.jpg', alt: 'Painel inicial do iSafe CRM com KPIs de entrega e leitura', caption: 'Início — entrega, leitura e pendências do dia', demo: true },
-      { src: '/projetos/crm-pipeline.jpg', alt: 'Tela de jornada de automação do iSafe CRM listando clientes por etapa', caption: 'Jornada — cada cliente na sua etapa, do D+3 ao D+365', demo: true },
-      { src: '/projetos/crm-custos.jpg', alt: 'Tela de custos e ROI do iSafe CRM com custo por dia e por categoria', caption: 'Custos & ROI — quanto custou falar com os clientes', demo: true },
+      {
+        src: '/projetos/crm-dashboard.jpg',
+        alt: 'Painel do iSafe CRM com indicadores de mensagens',
+        caption: 'Entregas, leituras e pendências do dia',
+        demo: true,
+      },
+      {
+        src: '/projetos/crm-pipeline.jpg',
+        alt: 'Pedidos organizados por etapa do pós-venda',
+        caption: 'Contatos do 3º ao 365º dia após a compra',
+        demo: true,
+      },
+      {
+        src: '/projetos/crm-custos.jpg',
+        alt: 'Painel de custos do WhatsApp por dia e categoria',
+        caption: 'Custos das automações',
+        demo: true,
+      },
     ],
-    note: 'Sistema interno, atrás de login. As telas acima são a interface real com dados de demonstração.',
+    note: 'O painel é de uso interno. As capturas mostram a interface com dados de demonstração.',
   },
 
+  ...featuredAdditions,
   {
-    slug: 'isafe-checkout',
-    name: 'iSafe Checkout',
-    tagline: 'Checkout próprio que substituiu o nativo do Shopify, com PIX de verdade.',
-    category: 'E-commerce & Pagamentos',
-    period: 'jun/2026 — atual',
+    slug: 'isafe-techstore',
+    name: 'iSafe TechStore',
+    tagline: 'Uma loja que ajuda a escolher um iPhone seminovo ou personalizar um presente.',
+    category: 'Loja virtual',
+    period: 'Desde abr/2026',
     status: 'producao',
-    featured: true,
     problem:
-      'O checkout do Shopify é bom — ele só não foi feito para o Brasil. O brasileiro decide a compra no PIX, e o fluxo padrão trata PIX como mais um botão no fim da fila.',
-    features: [
-      'O cliente clica em finalizar compra na loja Shopify, um script intercepta o carrinho e leva para o checkout próprio',
-      'Três etapas: identificação, entrega e pagamento',
-      'PIX com QR Code gerado na hora via Mercado Pago — a tela fica ouvindo o pagamento e avança sozinha quando cai',
-      'Cartão de crédito via PayPal',
-      'Frete real cotado na Frenet com as dimensões de cada produto, não uma tabela chutada',
-      'Endereço preenchido pelo CEP, cupom, e o pedido criado no Shopify pela Admin API assim que o pagamento confirma',
-      'Webhook de reembolso e rotina diária de reconciliação entre pagamento e pedido',
+      'Na mesma loja, quem compra um celular quer saber se há marcas de uso. Quem procura um copo de presente quer saber se pode gravar um nome.',
+    steps: [
+      {
+        icon: 'store',
+        label: 'Vitrine',
+        title: 'A equipe monta a vitrine',
+        text: 'Pelo editor da loja, a equipe escolhe as coleções e os produtos que quer destacar em cada campanha.',
+        image: 0,
+      },
+      {
+        icon: 'phone',
+        label: 'Escolha',
+        title: 'Cada produto explica o que importa',
+        text: 'No iPhone, o cliente vê como a loja classifica o estado do aparelho. No copo Stanley, escolhe o modelo e pode pedir a gravação pelo WhatsApp.',
+        image: 1,
+      },
+      {
+        icon: 'bag',
+        label: 'Compra',
+        title: 'As escolhas vão no carrinho',
+        text: 'Quando a pessoa decide comprar, o carrinho leva as opções selecionadas até a página de pagamento.',
+      },
     ],
+    question: 'Como a vitrine acompanha o estoque?',
     decision:
-      'A reconciliação é o que separa checkout de brinquedo de checkout de verdade. Todo mundo lembra do caminho feliz; o dinheiro se perde no caminho infeliz — pagamento aprovado e pedido não criado, cliente que pagou duas vezes, reembolso que não voltou no estoque. Pagamento e pedido saem de sistemas diferentes, e um dia eles discordam.',
-    stack: ['Next.js', 'TypeScript', 'Vercel', 'Mercado Pago', 'PayPal', 'Frenet', 'Shopify Admin API'],
+      'Separei os banners dos dados do catálogo. A equipe pode mudar a campanha, e a loja continua buscando preço e disponibilidade no cadastro de cada produto.',
+    stack: ['Shopify', 'Liquid', 'JavaScript', 'CSS'],
+    metrics: [{ value: '53', label: 'seções para montar a loja' }],
     images: [
-      { src: '/projetos/safeimports-desktop.jpg', alt: 'Loja iSafe TechStore no desktop', caption: 'A loja que o checkout atende' },
-      { src: '/projetos/safeimports-mobile.jpg', alt: 'Loja iSafe TechStore no celular', caption: 'No celular, de onde vem a maior parte das compras' },
+      {
+        src: '/projetos/safeimports-desktop.jpg',
+        alt: 'Página inicial da loja iSafe TechStore no computador',
+        caption: 'Vitrine da loja na Shopify',
+      },
+      {
+        src: '/projetos/safeimports-mobile.jpg',
+        alt: 'Página inicial da iSafe TechStore no celular',
+        caption: 'Vitrine no celular',
+      },
     ],
-    links: [{ label: 'safeimports.com.br', url: 'https://www.safeimports.com.br', kind: 'site' }],
-    note: 'Coloque qualquer produto no carrinho da loja: o checkout que abre é este.',
+    links: [{ label: 'Visitar a loja', url: 'https://www.safeimports.com.br', kind: 'site' }],
   },
 
   {
     slug: 'vear-b2g',
-    name: 'VEAR — gestão de atas de licitação',
-    tagline: 'Extrai a ata de 40 páginas do PDF e avisa antes de a vigência vencer.',
-    category: 'B2G & Automação',
-    period: 'abr/2026 — atual',
+    name: 'VEAR',
+    tagline: 'O sistema lê atas de licitação e avisa quando o prazo vai vencer.',
+    category: 'Licitações públicas',
+    period: 'Desde abr/2026',
     status: 'producao',
     featured: true,
     problem:
-      'Ata de registro de preços: 40 páginas de PDF, dezenas de itens e prazos. Alguém, em algum lugar, estava digitando isso à mão numa planilha. Quem vende para prefeitura, hospital público ou escola erra o prazo e entrega fora do preço registrado.',
-    features: [
-      'Upload do PDF da ata, com extração automática dos dados que estavam presos no documento',
-      'Controle de vigência com alerta antes de vencer',
-      'Importação das notas fiscais direto da API do Bling, cada nota vinculada à ata correspondente',
-      'Site público mostrando as atas vigentes, para o cliente consultar sozinho',
-      'Gestão dos leads que chegam por esse site',
+      'Até quando vale o preço combinado com um órgão público? A resposta estava em um documento chamado ata. As notas fiscais ficavam em outro lugar.',
+    steps: [
+      {
+        icon: 'file',
+        label: 'Ata',
+        title: 'A equipe envia o documento',
+        text: 'O sistema lê o arquivo em PDF e identifica o órgão público, o número da ata e o período em que ela vale.',
+      },
+      {
+        icon: 'check',
+        label: 'Conferência',
+        title: 'A equipe confere as informações',
+        text: 'No painel, a equipe revisa as datas e consulta as notas fiscais que vieram do sistema de vendas.',
+      },
+      {
+        icon: 'bell',
+        label: 'Aviso',
+        title: 'O prazo aparece antes de vencer',
+        text: 'A equipe escolhe quando quer receber o aviso. No site, qualquer pessoa pode consultar as atas em vigor e falar com a empresa.',
+      },
     ],
+    question: 'Qual data vale?',
     decision:
-      'A parte que mais mudou o dia a dia não foi a mais difícil de programar: foi o alerta de vigência. Software bom, muitas vezes, é o que avisa antes. Por dentro, fila com BullMQ e Redis para o processamento pesado dos PDFs, Zod validando todos os endpoints e o padrão Repository separando acesso a dados de regra de negócio.',
-    stack: ['TypeScript', 'Prisma', 'PostgreSQL', 'BullMQ', 'Redis', 'React', 'Vite', 'React Query', '@amboni/ui'],
+      'O painel da equipe e o portal de consulta usam a mesma data de vencimento. Para acompanhar novas licitações, a equipe também tem um radar de oportunidades.',
+    stack: ['TypeScript', 'React', 'Node.js', 'Prisma', 'PostgreSQL', 'BullMQ', 'Redis'],
     images: [
-      { src: '/projetos/vear-desktop.jpg', alt: 'Site público da VEAR com consulta de atas', caption: 'Site público — o cliente consulta as atas vigentes' },
-      { src: '/projetos/vear-mobile.jpg', alt: 'Site público da VEAR no celular', caption: 'Versão móvel' },
+      {
+        src: '/projetos/vear-desktop.jpg',
+        alt: 'Portal público de consulta de atas da VEAR',
+        caption: 'Consulta pública de atas',
+      },
+      {
+        src: '/projetos/vear-mobile.jpg',
+        alt: 'Portal da VEAR aberto no celular',
+        caption: 'Portal no celular',
+      },
     ],
-    links: [{ label: 'veartech.com.br', url: 'https://veartech.com.br', kind: 'site' }],
-    note: 'O painel interno, onde o trabalho pesado acontece, fica atrás de login.',
+    links: [{ label: 'Visitar a VEAR', url: 'https://veartech.com.br', kind: 'site' }],
+    note: 'A gestão de documentos e os alertas ficam no painel interno.',
+  },
+
+  {
+    slug: 'isafe-checkout',
+    images: legacyPreviews['isafe-checkout'],
+    name: 'iSafe Checkout',
+    tagline: 'O cliente confere o frete e o prazo antes de pagar por Pix ou cartão.',
+    category: 'Pagamentos',
+    period: 'Desde jun/2026',
+    status: 'producao',
+    featured: true,
+    problem:
+      'O cliente queria saber quando o pedido chegaria. Já a equipe precisava identificar compras pagas que ainda não apareciam na lista de pedidos da loja.',
+    steps: [
+      {
+        image: 0,
+        icon: 'bag',
+        label: 'Carrinho',
+        title: 'A loja confere os itens',
+        text: 'Ao abrir a página de pagamento, o sistema confere se os produtos do carrinho continuam disponíveis.',
+      },
+      {
+        image: 1,
+        icon: 'truck',
+        label: 'Entrega',
+        title: 'O prazo fica explicado',
+        text: 'O cliente vê o custo do frete, o tempo de preparo da loja e quantos dias a transportadora leva para entregar.',
+      },
+      {
+        image: 2,
+        icon: 'card',
+        label: 'Pagamento',
+        title: 'O pagamento vira um pedido',
+        text: 'O cliente paga por Pix com QR Code ou por cartão. A confirmação do pagamento dá início ao registro do pedido na loja.',
+      },
+    ],
+    question: 'E se o pagamento for aprovado e o pedido não aparecer?',
+    decision:
+      'Criei uma conferência diária que cruza pagamentos e pedidos. O sistema tenta registrar as compras que faltam e avisa a equipe quando precisa de ajuda.',
+    stack: ['Next.js', 'JavaScript', 'Shopify', 'Mercado Pago', 'PayPal', 'Frenet'],
+    metrics: [
+      { value: '3', label: 'etapas de compra' },
+      { value: '2', label: 'formas de pagamento' },
+    ],
+    links: [{ label: 'Visitar a loja iSafe', url: 'https://www.safeimports.com.br', kind: 'site' }],
+    note: 'Para chegar à página de pagamento, abra o carrinho da loja.',
   },
 
   {
     slug: 'amboni-ui',
     name: '@amboni/ui',
-    tagline: 'Design system em que contraste ilegível quebra o build.',
-    category: 'Design System',
-    period: 'jul/2026 — atual',
+    tagline: 'Um teste avisa se as cores do botão dificultam a leitura.',
+    category: 'Design de interfaces',
+    period: 'Desde jul/2026',
     status: 'producao',
     featured: true,
     problem:
-      'O botão principal de um CRM meu estava ilegível havia meses: azul da marca com texto branco, 2,91:1 de contraste, quando a norma pede 4,5:1. Zero chamados abertos — e é exatamente esse o problema. Contraste ruim não vira ticket, vira gente desistindo em silêncio.',
-    features: [
-      '39 componentes, cada um com seu teste',
-      'Os testes rodam a fórmula de contraste da WCAG contra todo par de cor de todo tema: cor ilegível não abre chamado, quebra o build',
-      'Neutro por decisão — convive com Tailwind, com MUI ou com CSS puro',
-      'Temável por atributo, sem provider de tema',
-      'Publicado no npm e em uso em dois CRMs em produção',
+      'Em um sistema de atendimento, as letras brancas quase sumiam sobre o fundo azul de um botão. Havia dificuldade parecida em outros textos da tela.',
+    steps: [
+      {
+        icon: 'type',
+        label: 'Leitura',
+        title: 'O botão era difícil de ler',
+        text: 'Ao medir a diferença entre o branco do texto e o azul do fundo, encontrei uma relação de contraste de 2,91 para 1.',
+      },
+      {
+        icon: 'palette',
+        label: 'Cor',
+        title: 'Mudei o tom do azul',
+        text: 'Com um azul mais escuro, o texto branco ganhou destaque. A relação de contraste subiu para 6,10 para 1.',
+      },
+      {
+        icon: 'check',
+        label: 'Teste',
+        title: 'O teste acompanha as próximas mudanças',
+        text: 'Se uma nova cor ficar abaixo do limite definido para aquele texto, um teste automático avisa quem está criando a tela.',
+      },
     ],
+    question: 'Como levar o cuidado a outras telas?',
     decision:
-      'Em dois sistemas que estavam no ar havia meses, a aritmética achou três bugs invisíveis: botão principal a 2,91:1, texto secundário do tema escuro a 3,75:1 (era o motivo de um valor parecer sumido na tela) e o botão "Apagar" a 3,76:1. Quem escolhe a cor da marca costuma ter a melhor visão da sala, num monitor bom, com luz controlada — o problema é literalmente invisível de onde a decisão é tomada. Por isso parei de prometer acessibilidade e comecei a testá-la.',
-    stack: ['React', 'TypeScript', 'CSS variables', 'Vitest', 'npm'],
+      'Reuni botões, campos e tabelas em um conjunto que a iSafe e a VEAR podem reutilizar. Cada marca mantém suas próprias cores, tanto na tela clara quanto na escura.',
+    stack: ['React', 'TypeScript', 'CSS', 'Vitest', 'npm'],
     metrics: [
-      { value: '39', label: 'componentes' },
-      { value: '12,7 kB', label: 'comprimido' },
-      { value: '0.3.5', label: 'versão no npm' },
-      { value: '2', label: 'CRMs em produção' },
+      { value: '39', label: 'peças de interface' },
+      { value: '2', label: 'sistemas que usam as peças' },
     ],
     images: [
-      { src: '/projetos/amboni-ui-desktop.jpg', alt: 'Documentação do design system @amboni/ui', caption: 'Documentação com exemplos ao vivo' },
-      { src: '/projetos/amboni-ui-mobile.jpg', alt: 'Documentação do @amboni/ui no celular', caption: 'A doc também é responsiva' },
+      {
+        src: '/projetos/amboni-ui-desktop.jpg',
+        alt: 'Documentação de componentes da biblioteca @amboni/ui',
+        caption: 'Componentes com exemplos interativos',
+      },
+      {
+        src: '/projetos/amboni-ui-mobile.jpg',
+        alt: 'Documentação da biblioteca @amboni/ui no celular',
+        caption: 'Documentação no celular',
+      },
     ],
     links: [
-      { label: 'npmjs.com/package/@amboni/ui', url: 'https://www.npmjs.com/package/@amboni/ui', kind: 'npm' },
-      { label: 'Documentação ao vivo', url: 'https://luiz-amboni.github.io/amboni-ui/', kind: 'docs' },
+      { label: 'Ver documentação', url: 'https://luiz-amboni.github.io/amboni-ui/', kind: 'docs' },
+      { label: 'Pacote no npm', url: 'https://www.npmjs.com/package/@amboni/ui', kind: 'npm' },
       { label: 'Código no GitHub', url: 'https://github.com/luiz-amboni/amboni-ui', kind: 'repo' },
     ],
   },
 
+  ...shops,
   {
     slug: 'sheets-griptape',
+    images: legacyPreviews['sheets-griptape'],
     name: 'Sheets Griptape',
-    tagline: 'E-commerce e painel próprios, sem mensalidade de plataforma.',
-    category: 'E-commerce',
-    period: 'jul/2026 — atual',
+    tagline: 'A marca lança coleções e controla o estoque de cada cor e tamanho.',
+    category: 'Loja de roupas',
+    period: 'Jul a out/2026',
     status: 'entregue',
     problem:
-      'A loja pagava mensalidade para alugar a própria vitrine. E, no dia em que quisesse sair, levaria embora o quê? A senha do painel. Plataforma pronta é excelente para validar — o problema aparece depois: taxa por venda, limite no que dá para customizar, e o cadastro de clientes morando na casa dos outros.',
-    features: [
-      'Vitrine com catálogo, categorias, coleções e conteúdo editável',
-      'Painel administrativo próprio: cria e edita produto, muda preço, estoque e categoria, marca como novo ou esgotado, sobe foto — e a loja atualiza na hora',
-      'O conteúdo do site (banner, destaque da home, texto da marca) é editado pelo painel, sem mexer em código',
-      'Cupom, carrinho abandonado, avaliação de produto, lista de e-mail e eventos de analytics em tabela própria',
-      'Integração com o Bling para o estoque não mentir',
+      'Uma estampa pode ter várias cores, tamanhos e fotos. A marca queria atualizar a vitrine por conta própria sempre que chegasse uma coleção.',
+    steps: [
+      {
+        image: 0,
+        icon: 'shirt',
+        label: 'Coleção',
+        title: 'A equipe escolhe os destaques',
+        text: 'No painel, a marca cadastra as peças, atualiza fotos e preços e decide quais estampas aparecem na página inicial.',
+      },
+      {
+        image: 1,
+        icon: 'palette',
+        label: 'Escolha',
+        title: 'A pessoa combina cor e tamanho',
+        text: 'A página da camiseta reúne as opções da peça. A equipe controla a quantidade disponível de cada combinação.',
+      },
+      {
+        image: 2,
+        icon: 'bag',
+        label: 'Carrinho',
+        title: 'A compra segue para o pagamento',
+        text: 'O carrinho aceita cupons. Preparei a loja para consultar o frete pelo Melhor Envio e receber pelo Mercado Pago.',
+      },
     ],
+    question: 'Como mostrar seis fotos no celular?',
     decision:
-      'Arquitetura em camadas de verdade: o domínio da loja — o que é um produto, o que é uma categoria — não depende de Next.js, de Prisma nem de nada. O fluxo é sempre interface → ação → serviço → repositório → banco. Parece rigor exagerado para uma loja de skate; é o que permite trocar o banco mudando uma linha, e o que faz um recurso novo entrar em horas em vez de dias.',
-    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind v4', 'Prisma', 'PostgreSQL', 'Vercel'],
-    note: 'Loja construída de ponta a ponta e pronta para lançar. O endereço sai quando a marca decidir — e o código e os dados são da marca, não de uma plataforma.',
+      'Nos testes, as miniaturas da camiseta empurravam a página toda para o lado. Limitei esse movimento à faixa de fotos. A imagem principal e as opções de compra ficam no lugar.',
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Prisma', 'PostgreSQL'],
+    metrics: [{ value: '13', label: 'estampas na coleção de 2026' }],
+    note: 'Projeto entregue. O lançamento público e a validação de compras reais ficaram para uma etapa posterior.',
   },
 
   {
     slug: 'place-lounge',
     name: 'Place Lounge',
-    tagline: 'Site e bilheteria própria: o cadastro de quem compra fica com a casa.',
-    category: 'Site & Ingressos',
-    period: '2026',
+    tagline: 'Da escolha da festa à leitura do ingresso na entrada, tudo passa pelo mesmo site.',
+    category: 'Eventos e bilheteria',
+    period: 'Jun/2026',
     status: 'entregue',
     problem:
-      'Casa noturna que vende ingresso por plataforma de terceiro paga taxa em cima de cada entrada — e não fica com o cadastro de quem foi. Na segunda-feira, quem tem a lista de clientes é a plataforma.',
-    features: [
-      'Site com agenda dos eventos, galeria e a identidade da casa',
-      'Venda de ingresso própria, com PIX',
-      'Área do cliente: a pessoa entra e vê os ingressos que comprou',
-      'O cadastro de quem compra fica com a casa — o ativo de verdade para divulgar a próxima festa',
-      'Abertura com a logo se desenhando na tela, fundo que reage ao movimento do mouse e rolagem suave',
+      'A casa queria vender ingressos no próprio site e acompanhar o evento até a chegada dos convidados. A versão entregue usa pagamento de demonstração.',
+    steps: [
+      {
+        icon: 'calendar',
+        label: 'Agenda',
+        title: 'A pessoa escolhe a festa',
+        text: 'O visitante consulta as datas, vê fotos de eventos anteriores e escolhe um lote de ingressos.',
+        image: 1,
+      },
+      {
+        icon: 'ticket',
+        label: 'Ingresso',
+        title: 'A compra gera um ingresso',
+        text: 'Na demonstração, a pessoa simula o Pix e recebe um ingresso com QR Code. Na área do cliente, pode consultar os ingressos e pedir cancelamento.',
+        image: 2,
+      },
+      {
+        icon: 'scan',
+        label: 'Entrada',
+        title: 'A portaria confere o código',
+        text: 'A equipe lê o QR Code na entrada. Pelo painel do evento, também pode consultar a lista de convidados e gerenciar os lotes.',
+      },
     ],
+    question: 'Como testar a entrada antes da festa?',
     decision:
-      'Nada de animação pode custar a primeira renderização. Casa noturna vende expectativa, e o site é o primeiro contato com ela — mas quem abre no 4G, na fila da balada, não espera dois segundos de intro. Animação entra depois que a página já é útil.',
-    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind v4', 'Motion'],
+      'Separei a simulação da cobrança real. Assim, a equipe pode percorrer a compra, gerar um ingresso e testar a leitura na portaria sem movimentar dinheiro.',
+    stack: ['Next.js', 'React', 'TypeScript', 'SQLite', 'Mercado Pago', 'Motion'],
     images: [
-      { src: '/projetos/place-01-hero.jpg', alt: 'Abertura do site do Place Lounge', caption: 'Abertura' },
-      { src: '/projetos/place-02-agenda.jpg', alt: 'Agenda de eventos do Place Lounge', caption: 'Agenda de eventos' },
-      { src: '/projetos/place-04-checkout.jpg', alt: 'Compra de ingresso do Place Lounge', caption: 'Compra de ingresso com PIX' },
-      // A tela "Área do cliente" ficou de fora: o print existente foi feito com um
-      // cadastro de teste que usava CPF real. Só volta com o dado mascarado na origem.
-      { src: '/projetos/place-03-galeria.jpg', alt: 'Galeria de fotos do Place Lounge', caption: 'Galeria' },
+      {
+        src: '/projetos/place-01-hero.jpg',
+        alt: 'Abertura do site do Place Lounge',
+        caption: 'Página inicial',
+      },
+      {
+        src: '/projetos/place-02-agenda.jpg',
+        alt: 'Datas e eventos do Place Lounge',
+        caption: 'Agenda de eventos',
+      },
+      {
+        src: '/projetos/place-04-checkout.jpg',
+        alt: 'Primeira etapa da compra no Place Lounge com os lotes disponíveis',
+        caption: 'Escolha de ingressos por lote',
+        demo: true,
+      },
+      {
+        src: '/projetos/place-03-galeria.jpg',
+        alt: 'Galeria de fotos das festas do Place Lounge',
+        caption: 'Galeria de festas',
+      },
     ],
-    note: 'Entregue e aguardando o lançamento da casa.',
+    note: 'Projeto entregue com pagamento em modo de demonstração.',
   },
 
   {
     slug: 'dra-laura-folchini',
     name: 'Dra. Laura Folchini',
-    tagline: 'Site de dermatologista com um objetivo só: virar consulta agendada.',
-    category: 'Site de conversão',
-    period: '2026',
+    tagline: 'O paciente escolhe o tratamento e a unidade antes de falar com o consultório.',
+    category: 'Site de dermatologia',
+    period: 'Mar/2026',
     status: 'producao',
     problem:
-      'A médica precisava de uma coisa só: que quem procura por ela na internet saia com a consulta agendada. Não precisava de sistema de agendamento com integração de agenda, confirmação por e-mail e fila de espera — a secretária já faz isso muito bem, pelo WhatsApp.',
-    features: [
-      'Página inicial com as seções que a paciente procura: sobre, tratamentos, onde atende, contato',
-      'Página dedicada aos procedimentos, explicados sem jargão',
-      'Botão de agendar em todas as seções, abrindo o WhatsApp com a mensagem já escrita',
-      'Modal onde a pessoa escolhe o tratamento antes de ir para a conversa — a secretária recebe o contato já qualificado',
-      'Estrutura pronta para outros idiomas e rápido no celular, de onde vem quase todo o tráfego de consultório',
+      'A médica atende em duas unidades. Para procurar um horário, a recepção precisava saber o que a pessoa buscava e onde queria ser atendida.',
+    steps: [
+      {
+        icon: 'file',
+        label: 'Tratamento',
+        title: 'O visitante tira as primeiras dúvidas',
+        text: 'O site apresenta a médica e explica os procedimentos em linguagem simples. A pessoa pode consultar as dúvidas frequentes.',
+        image: 0,
+      },
+      {
+        icon: 'pin',
+        label: 'Unidade',
+        title: 'O paciente escolhe onde ir',
+        text: 'Depois de escolher um tratamento, a pessoa indica em qual das duas unidades prefere ser atendida.',
+        image: 1,
+      },
+      {
+        icon: 'chat',
+        label: 'Contato',
+        title: 'A mensagem já inclui as escolhas',
+        text: 'O paciente confere a mensagem e decide se quer enviá-la pelo WhatsApp. A recepção recebe o tratamento e o local escolhidos.',
+      },
     ],
+    question: 'Quem confirma o horário?',
     decision:
-      'Este site não tem banco de dados, não tem login e não tem painel — e foi exatamente por isso que funcionou. Boa parte do trabalho de quem desenvolve é ter a conversa que reduz escopo. Entregar menos, quando menos é o suficiente, é o que faz o projeto ficar pronto.',
-    stack: ['React 19', 'TypeScript', 'Vite', 'Tailwind'],
+      'A recepção já organizava a agenda pelo WhatsApp. Mantive a confirmação com a equipe. A preferência de unidade na mensagem indica qual agenda consultar.',
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
     images: [
-      { src: '/projetos/dra-laura-desktop.jpg', alt: 'Site da Dra. Laura Folchini no desktop', caption: 'Home' },
-      { src: '/projetos/dra-laura-mobile.jpg', alt: 'Site da Dra. Laura Folchini no celular', caption: 'No celular' },
+      {
+        src: '/projetos/dra-laura-desktop.jpg',
+        alt: 'Página inicial do site da Dra. Laura Folchini',
+        caption: 'Apresentação do consultório',
+      },
+      {
+        src: '/projetos/dra-laura-mobile.jpg',
+        alt: 'Site da Dra. Laura Folchini no celular',
+        caption: 'Navegação no celular',
+      },
     ],
     links: [
-      { label: 'dralaurafolchini.com.br', url: 'https://dralaurafolchini.com.br', kind: 'site' },
-      { label: 'Código no GitHub', url: 'https://github.com/luiz-amboni/dra-laura-folchini-website', kind: 'repo' },
+      { label: 'Visitar o site', url: 'https://dralaurafolchini.com.br', kind: 'site' },
+      {
+        label: 'Código no GitHub',
+        url: 'https://github.com/luiz-amboni/dra-laura-folchini-website',
+        kind: 'repo',
+      },
     ],
   },
 
   {
     slug: 'horus',
-    name: 'Horus — motor de licitação com IA',
-    tagline: 'A IA lê o edital; a regra de negócio continua sendo código.',
-    category: 'IA aplicada',
-    period: '2026',
+    images: legacyPreviews['horus'],
+    name: 'Horus',
+    tagline: 'A inteligência artificial ajuda a comparar o edital com o catálogo da empresa.',
+    category: 'Análise de documentos',
+    period: 'Mai a ago/2026',
     status: 'interno',
     problem:
-      'Edital com 500 itens. O trabalho é achar, num catálogo de 10 mil produtos, qual atende cada linha. À mão leva dias — e é aqui que quase todo mundo joga IA no problema e erra, pedindo para o modelo resolver tudo. O resultado vem convincente, bem formatado e errado: um disjuntor de 40 A onde o edital pedia 63 A. Em licitação, item errado não é bug, é proposta desclassificada.',
-    features: [
-      'O PDF vira texto',
-      'O modelo extrai os itens em estrutura tipada — título, órgão, plataforma, data da sessão e a lista de itens. Só extração, nenhuma decisão de negócio',
-      'Um classificador diz a categoria de cada item, em lote e com cache, porque 500 itens não podem virar 500 chamadas',
-      'Aí entra o motor, que é código puro: 15 seletores por categoria, cada um em quatro estágios — extrai os requisitos, aplica filtros duros, pontua o que sobrou e desempata pelo menor preço',
-      'Sai a planilha no formato que a proposta exige',
-      'Quando um filtro duro elimina tudo, o sistema não inventa a resposta menos ruim: devolve uma pergunta para um humano decidir',
+      'Dois disjuntores com nomes quase iguais podem suportar correntes diferentes. Antes de oferecer um produto, a equipe precisa conferir cada exigência da compra pública.',
+    steps: [
+      {
+        image: 0,
+        icon: 'file',
+        label: 'Edital',
+        title: 'O sistema lê o que foi pedido',
+        text: 'O sistema separa os itens do documento por lote e categoria. Para um disjuntor, por exemplo, a inteligência artificial identifica corrente e tensão.',
+      },
+      {
+        image: 1,
+        icon: 'compare',
+        label: 'Catálogo',
+        title: 'Cada requisito é comparado',
+        text: 'O sistema verifica se os dados de cada produto do catálogo correspondem às exigências daquele tipo de equipamento.',
+      },
+      {
+        image: 2,
+        icon: 'check',
+        label: 'Revisão',
+        title: 'A equipe decide o que oferecer',
+        text: 'Uma planilha separa os itens da proposta daqueles que ainda precisam de conferência. A equipe revisa as dúvidas antes de seguir.',
+      },
     ],
+    question: 'Como conferir a leitura da inteligência artificial?',
     decision:
-      'Modelo de linguagem é ótimo para transformar texto bagunçado em dado estruturado. Regra de negócio continua sendo código — auditável, testável e que responde igual amanhã. Corrente, curva, tensão, polaridade, grau de proteção: isso é engenharia elétrica, não intuição estatística.',
-    stack: ['Python', 'FastAPI', 'n8n', 'LLM para extração'],
-    note: 'Projeto interno: o catálogo tem preço de custo, então não há repositório aberto nem print de dados reais.',
+      'No projeto em equipe, cada informação precisa vir com o trecho do documento que a comprova. Se o sistema não encontrar esse trecho no original, deixa a informação em aberto para a equipe revisar.',
+    stack: ['Python', 'FastAPI', 'n8n', 'Modelos de linguagem', 'Excel'],
+    note: 'Desenvolvido em colaboração. Os editais processados e o catálogo comercial ficam restritos à equipe.',
   },
 
   {
     slug: 'isafe-b2b',
-    name: 'iSafe B2B — site e apresentação',
-    tagline: 'O site vende sozinho; a apresentação vende na reunião.',
-    category: 'Site B2B',
-    period: '2026',
+    name: 'iSafe B2B',
+    tagline: 'Uma empresa pede orçamento e vê em 3D como sua marca ficaria no equipamento.',
+    category: 'Vendas para empresas',
+    period: 'Jul a out/2026',
     status: 'entregue',
     problem:
-      'Quando montamos o canal B2B — venda de equipamento Apple para empresa — a primeira versão do site tinha tudo: história, certificações, comparativos, portfólio, condições. Ficou completo e não convertia. Quem chega no site não quer ler; quer saber se você resolve o problema dele e como pedir um orçamento.',
-    features: [
-      'O site é curto por decisão: frase, não parágrafo. Três páginas — home, cotação e a apresentação',
-      'A conversão é o pedido de cotação, com CNPJ, proteção contra robô e o aviso de privacidade em ordem',
-      'A apresentação tem 17 slides e carrega o conteúdo denso: história, compliance, comparativo, portfólio',
-      'Ela mora dentro do próprio site e é a ferramenta do time comercial na reunião',
-      'Exporta para um arquivo único que o vendedor abre offline no notebook, sem depender do wi-fi do cliente',
+      'Na hora de pedir um orçamento, o comprador quer ir direto ao ponto. Na reunião, quer ver o equipamento de perto e avaliar a personalização.',
+    steps: [
+      {
+        icon: 'file',
+        label: 'Cotação',
+        title: 'A empresa diz o que precisa',
+        text: 'O site apresenta os equipamentos. Para pedir uma cotação, o comprador informa a empresa, o contato e o que procura.',
+        image: 2,
+      },
+      {
+        icon: 'laptop',
+        label: 'Reunião',
+        title: 'O vendedor mostra o equipamento',
+        text: 'Na apresentação, o vendedor escolhe os assuntos conforme as perguntas do cliente e pode girar um notebook em 3D.',
+        image: 1,
+      },
+      {
+        icon: 'type',
+        label: 'Gravação',
+        title: 'O cliente vê o nome na peça',
+        text: 'A apresentação simula a gravação a laser com o nome da empresa sobre o notebook. Assim, o cliente consegue visualizar a personalização.',
+        image: 1,
+      },
     ],
+    question: 'E se a reunião for em um lugar sem internet?',
     decision:
-      'A regra editorial que virou a mais útil do projeto: se um texto começar a virar parágrafo no site, ele pertence à apresentação. As duas peças bebem da mesma fonte de marca — cor, tipografia e logo em um lugar só; mudou ali, mudou nos dois. E o detalhe do arquivo offline não é técnico: só aparece quando você pergunta como a reunião acontece de verdade.',
-    stack: ['Astro', 'TypeScript', 'SSR'],
+      'Incluí os modelos 3D no arquivo que o vendedor leva no computador. Ele pode abrir a apresentação e mostrar a personalização mesmo sem conexão.',
+    stack: ['Astro', 'TypeScript', 'JavaScript', 'Three.js'],
+    metrics: [{ value: '18', label: 'telas na apresentação guiada' }],
     images: [
-      { src: '/projetos/isafe-b2b-desktop.jpg', alt: 'Home do site B2B da iSafe', caption: 'Home — curta por decisão' },
-      { src: '/projetos/isafe-b2b-cotacao.jpg', alt: 'Formulário de cotação do site B2B da iSafe', caption: 'Cotação — a conversão do site' },
-      { src: '/projetos/isafe-b2b-deck.jpg', alt: 'Apresentação comercial de 17 slides embutida no site', caption: 'A apresentação de 17 slides, embutida' },
-      { src: '/projetos/isafe-b2b-mobile.jpg', alt: 'Site B2B da iSafe no celular', caption: 'No celular' },
+      {
+        src: '/projetos/isafe-b2b-desktop.jpg',
+        alt: 'Página inicial do site da iSafe para empresas',
+        caption: 'Site para empresas',
+      },
+      {
+        src: '/projetos/isafe-b2b-laser-3d.png',
+        alt: 'Demonstração em 3D da gravação a laser em um notebook',
+        caption: 'Simulação interativa na apresentação comercial',
+      },
+      {
+        src: '/projetos/isafe-b2b-cotacao.jpg',
+        alt: 'Formulário de cotação de equipamentos da iSafe',
+        caption: 'Pedido de cotação',
+      },
+      {
+        src: '/projetos/isafe-b2b-mobile.jpg',
+        alt: 'Site da iSafe para empresas no celular',
+        caption: 'Versão para celular',
+      },
     ],
-    note: 'Construído e ainda não publicado.',
+    note: 'O site e a apresentação foram preparados para a equipe comercial. O site ainda não tem endereço público confirmado.',
   },
+
+  {
+    slug: 'marketpulse-br',
+    images: legacyPreviews['marketpulse-br'],
+    name: 'MarketPulse BR',
+    tagline: 'Um painel mostra por que um produto se destaca na comparação com outros.',
+    category: 'Análise de mercado',
+    period: 'Mai/2026',
+    status: 'prototipo',
+    problem:
+      'Um produto muito procurado pode ter muitos concorrentes. O protótipo ajuda a comparar esses fatores antes de escolher o que vale pesquisar mais a fundo.',
+    steps: [
+      {
+        image: 0,
+        icon: 'chart',
+        label: 'Procura',
+        title: 'A pessoa compara produtos',
+        text: 'Com dados de demonstração, o painel mostra a procura por cada item e a quantidade de concorrentes.',
+      },
+      {
+        image: 1,
+        icon: 'compare',
+        label: 'Análise',
+        title: 'A comparação ganha contexto',
+        text: 'A ficha do produto também mostra a margem estimada e a tendência de mercado. Esses quatro fatores formam uma nota de 0 a 100.',
+      },
+      {
+        image: 2,
+        icon: 'bookmark',
+        label: 'Lista',
+        title: 'A pessoa escolhe o que acompanhar',
+        text: 'É possível abrir a composição da nota e guardar os produtos de interesse em uma lista para acompanhar depois.',
+      },
+    ],
+    question: 'O que uma nota sozinha deixa de fora?',
+    decision:
+      'Dois itens podem ter a mesma pontuação por motivos diferentes. Mostrei como cada fator pesou na nota para a pessoa distinguir procura alta de margem estimada maior.',
+    stack: ['Next.js', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Redis'],
+    note: 'O painel usa dados de demonstração. As pontuações servem para testar o modelo de análise.',
+  },
+
+  {
+    slug: 'orcamentos-joias',
+    images: legacyPreviews['orcamentos-joias'],
+    name: 'Orçamentos de ótica e joalheria',
+    tagline: 'O cliente compara até quatro opções, com fotos, entrada e parcelas lado a lado.',
+    category: 'Atendimento e vendas',
+    period: 'Out/2026',
+    status: 'prototipo',
+    problem:
+      'Se o cliente trocar as lentes ou mudar a entrada, quanto fica a parcela? Ele quer comparar a nova condição com a que acabou de ver.',
+    steps: [
+      {
+        image: 0,
+        icon: 'glasses',
+        label: 'Proposta',
+        title: 'O atendente monta uma opção',
+        text: 'No tablet, o atendente escolhe os itens da proposta. No exemplo da ótica, combina uma armação com as lentes.',
+      },
+      {
+        image: 1,
+        icon: 'compare',
+        label: 'Alternativas',
+        title: 'O cliente compara as condições',
+        text: 'O atendente faz uma cópia e muda as lentes ou o valor de entrada. A tela mostra fotos, totais e parcelas de até quatro opções.',
+      },
+      {
+        image: 2,
+        icon: 'chat',
+        label: 'Resumo',
+        title: 'O cliente pode levar a proposta',
+        text: 'O protótipo prepara um resumo com os valores. O atendente confere, copia o texto e envia pelo WhatsApp quando quiser.',
+      },
+    ],
+    question: 'Como fazer as parcelas fecharem com o total?',
+    decision:
+      'Fiz as contas em centavos e deixei qualquer ajuste de arredondamento para a última parcela. O resumo enviado ao cliente mostra os mesmos valores da tela.',
+    stack: ['JavaScript', 'HTML', 'CSS', 'Node.js'],
+    note: 'Protótipo local. As propostas ficam no navegador e o envio da mensagem é manual.',
+  },
+  ...otherWork,
+  adStudio,
 ];
 
 export const featuredProjects = projects.filter((p) => p.featured);

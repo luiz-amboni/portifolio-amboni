@@ -1,29 +1,21 @@
-import HeroSection from './components/HeroSection';
+import { useRef } from 'react';
+import Cover from '../../identity/Cover';
 import AboutSection from './components/AboutSection';
+import SelectedWork from '../../identity/SelectedWork';
+import CommerceShowcase from '../../identity/CommerceShowcase';
 import SpecialtiesSection from './components/SpecialtiesSection';
-import ProjectsSection from './components/ProjectsSection';
-import ProofSection from './components/ProofSection';
 import ContactSection from './components/ContactSection';
-import Footer from './components/Footer';
-import SiteHeader from '../../components/SiteHeader';
-import ScrollProgressBar from '../../components/ScrollProgressBar';
-import WhatsAppButton from '../../components/WhatsAppButton';
-import BackToTopButton from '../../components/BackToTopButton';
 
 export default function HomePage() {
+  const brief = useRef<HTMLDialogElement>(null);
   return (
-    <div className="relative bg-[#0a0a0a]">
-      <ScrollProgressBar />
-      <SiteHeader />
-      <HeroSection />
-      <AboutSection />
+    <>
+      <Cover onStartProject={() => brief.current?.showModal()} />
+      <SelectedWork />
+      <CommerceShowcase />
       <SpecialtiesSection />
-      <ProjectsSection />
-      <ProofSection />
-      <ContactSection />
-      <Footer />
-      <WhatsAppButton />
-      <BackToTopButton />
-    </div>
+      <AboutSection />
+      <ContactSection dialog={brief} />
+    </>
   );
 }

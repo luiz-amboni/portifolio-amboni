@@ -1,0 +1,662 @@
+.folio {
+  --folio-ease: cubic-bezier(0.18, 0.8, 0.18, 1);
+  --folio-lime: #d6fa50;
+  --folio-light: #f3f3ef;
+  --folio-rule: #353636;
+  background: #0c0d0d;
+  color: var(--folio-light);
+  padding-block: clamp(40px, 4vw, 72px) clamp(64px, 7.2vw, 134px);
+}
+.folio-head,
+.folio-more,
+.folio-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.folio-head {
+  justify-content: space-between;
+  margin-bottom: clamp(30px, 2.9vw, 58px);
+}
+.folio-head h2 {
+  font-size: clamp(36px, 4.7vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.066em;
+  font-weight: 525;
+  text-wrap: balance;
+}
+.folio-head h2 span {
+  color: var(--folio-lime);
+}
+.folio .folio-more {
+  border: 1px solid #5c5d5d;
+  border-radius: 50px;
+  padding: 13px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  flex: none;
+  color: var(--folio-light);
+  transition:
+    color 0.25s,
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.folio-more svg {
+  transition: transform 0.4s var(--folio-ease);
+}
+.folio-more:is(:hover, :focus-visible) {
+  background: var(--folio-lime);
+  color: #0c0d0d;
+  border-color: var(--folio-lime);
+}
+.folio-more:is(:hover, :focus-visible) svg {
+  transform: translateX(4px);
+}
+.folio a:focus-visible {
+  outline: 2px solid var(--folio-lime);
+  outline-offset: 5px;
+}
+
+.folio-list {
+  --gap: clamp(18px, 2.15vw, 40px);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(45px, 4.7vw, 92px) var(--gap);
+  padding: 0;
+}
+.folio-piece {
+  grid-column: span 5;
+  position: relative;
+  min-width: 0;
+  --art-height: min(26.6vw, 462px);
+}
+.folio-piece:nth-child(4n + 1),
+.folio-piece:nth-child(4n) {
+  grid-column: span 7;
+}
+.folio-open {
+  display: block;
+  scroll-margin-block: 12px;
+}
+.folio-art {
+  display: block;
+  height: var(--art-height);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  background: var(--scene);
+  border-radius: clamp(10px, 1vw, 18px);
+  user-select: none;
+  --x: var(--dx, 0);
+  --y: var(--dy, 0);
+}
+.print-set {
+  display: block;
+  position: absolute;
+  inset: 0;
+  perspective: 155cqw;
+}
+.print-set > span,
+.print-graph,
+.print-gloss {
+  position: absolute;
+  display: block;
+}
+.print-set img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+.print-set .print-b {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.52s ease;
+}
+.print-wall {
+  inset: 0;
+}
+.print-window,
+.print-inset,
+.print-document,
+.print-handset {
+  border-radius: 1.26cqw;
+  overflow: hidden;
+  background: #151719;
+  box-shadow:
+    0 1px 0 #ffffff75 inset,
+    0 0 0 0.15cqw #f2faff45,
+    0.16cqw 0.58cqw 0.12cqw #11171b,
+    0 3cqw 5cqw #0006;
+}
+.print-handset {
+  width: 26%;
+  aspect-ratio: 0.485;
+  border-radius: 3.95cqw;
+  background: linear-gradient(110deg, #fefefe, #767778 15%, #242729 32%, #aaa 58%, #111 93%);
+  padding: 0.9cqw;
+  box-shadow:
+    0.2cqw 0.18cqw #ccc inset,
+    0.28cqw 0.6cqw 0.1cqw #101012,
+    1.3cqw 3cqw 4.6cqw #0007;
+}
+.print-handset img {
+  height: 100%;
+  border-radius: 3.16cqw;
+  box-shadow: 0 0 0 0.62cqw #080808;
+}
+.print-gloss {
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #fff1;
+  background: linear-gradient(114deg, transparent 35%, #ffffff19 45%, transparent 54%);
+  background-size: 260% 100%;
+  background-position: 95% 0;
+  transition: background-position 1.2s var(--ease);
+}
+.folio-caption {
+  margin-top: clamp(15px, 1.45vw, 24px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 14px;
+}
+.folio-meta {
+  font: 400 clamp(11px, 0.8vw, 14px)/1.45 var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #bec1be;
+}
+.folio-meta em {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.folio-meta em::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--lime);
+  transform: skewX(-24deg);
+}
+.folio-caption strong {
+  font-size: clamp(30px, 2.68vw, 50px);
+  font-weight: 515;
+  line-height: 1.09;
+  letter-spacing: -0.057em;
+  transition: color 0.36s var(--ease);
+}
+.folio-jump {
+  grid-area: 1 / 2 / 3;
+  border-radius: 50%;
+  width: clamp(42px, 3.35vw, 64px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff50;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    transform 0.35s var(--ease);
+}
+.folio-jump svg {
+  width: 54%;
+  height: auto;
+}
+.folio-summary {
+  display: block;
+  margin-top: 10px;
+  max-width: 37em;
+  color: #bfc2c3;
+  line-height: 1.4;
+  text-wrap: pretty;
+  font-size: clamp(15px, 1.14vw, 20px);
+  letter-spacing: -0.018em;
+}
+.folio-chapters {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset: auto auto calc(100% - var(--art-height) + 17px) 50%;
+  transform: translate(-50%, 9px);
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 36px;
+  background: rgb(10 12 13 / 0.94);
+  padding: 0 12px;
+  box-shadow:
+    0 4px 15px #0004,
+    inset 0 0 0 1px #fff2;
+  transition:
+    opacity 0.3s,
+    transform 0.44s var(--ease);
+}
+.folio-chapters a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  padding-inline: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.folio-chapters svg {
+  color: #ffffff80;
+}
+.folio-chapters a:hover span,
+.folio-chapters a:focus-visible {
+  color: var(--lime);
+}
+.folio-piece:focus-within .folio-chapters {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.folio-piece:focus-within .folio-jump {
+  color: var(--ink);
+  background: var(--lime);
+}
+.folio-piece .folio-chapters a:focus-visible {
+  outline-offset: 0;
+  border-radius: 8px;
+}
+
+/* Imobiliária. Preserve the masthead and type on both screens. */
+[data-piece='guto-imoveis'] {
+  --scene: #985437;
+}
+[data-piece='guto-imoveis'] .print-wall {
+  inset: -18% -18% -80%;
+  transform: scale(1.45);
+  filter: blur(10px);
+  opacity: 0.57;
+}
+[data-piece='guto-imoveis'] .print-wall img {
+  transform: translateX(-14%);
+}
+[data-piece='guto-imoveis'] .print-window {
+  width: 78%;
+  top: 10%;
+  left: 6%;
+  transform: rotateY(9deg) rotateZ(-3deg);
+}
+[data-piece='guto-imoveis'] .print-handset {
+  width: 21%;
+  top: 16%;
+  right: 8%;
+  transform: rotateZ(6deg);
+  border-radius: 3.3cqw;
+}
+[data-piece='guto-imoveis'] .print-handset img {
+  border-radius: 2.6cqw;
+}
+
+/* InfluGym. Three distinct parts of the referral flow. */
+[data-piece='influ-gym'] {
+  --scene:
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 8%,
+      #32020133 8% 8.8%,
+      transparent 8.8% 9.6%,
+      #3401015e 9.6% 14%
+    ),
+    radial-gradient(ellipse at 58% 16%, #ff7051, #d52721 43%, #440807 113%);
+}
+[data-piece='influ-gym'] .print-handset {
+  width: 33%;
+  border-radius: 5cqw;
+}
+[data-piece='influ-gym'] .print-handset img {
+  border-radius: 4.2cqw;
+}
+.left-hand {
+  top: 21%;
+  left: 4%;
+  transform: rotate(-12deg) scale(0.87);
+}
+.right-hand {
+  top: 3%;
+  right: 3%;
+  transform: rotate(12deg) scale(0.86);
+}
+.centre-hand {
+  top: 11%;
+  left: 33%;
+  transform: rotate(-3deg);
+}
+
+/* Pós-venda. The cost breakdown floats above the dashboard. */
+[data-piece='isafe-crm'] {
+  --scene:
+    radial-gradient(ellipse at 5% 100%, #0e8c9d, transparent 72%),
+    linear-gradient(126deg, #112f42, #12768c 63%, #63e8dd);
+}
+.print-graph {
+  top: -5%;
+  width: 100%;
+  height: 104%;
+  color: #bcffef;
+}
+[data-piece='isafe-crm'] .print-window {
+  width: 90%;
+  left: 5%;
+  top: 12%;
+  transform: rotateY(13deg) rotateX(7deg) rotate(-4deg);
+}
+[data-piece='isafe-crm'] .print-inset {
+  width: 59%;
+  right: 6%;
+  bottom: 8%;
+  height: 35%;
+  transform: rotateZ(4deg);
+  border-radius: 1.8cqw;
+  background: #0e1b27;
+}
+[data-piece='isafe-crm'] .print-inset img {
+  width: 155%;
+  max-width: none;
+  transform: translate(-10%, -16%);
+}
+
+/* Place. An event ticket, with a tear-off stub, on top of the site. */
+[data-piece='place-lounge'] {
+  --scene: #08361e;
+}
+[data-piece='place-lounge'] .print-wall {
+  overflow: hidden;
+  inset: 0;
+}
+[data-piece='place-lounge'] .print-wall img {
+  width: 142%;
+  max-width: none;
+  position: absolute;
+  bottom: -9%;
+  left: -22%;
+  filter: saturate(0.72);
+}
+[data-piece='place-lounge'] .print-wall:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, #04130ad9, #05361b50);
+}
+[data-piece='place-lounge'] .print-window {
+  width: 73%;
+  top: 9%;
+  left: 7%;
+  transform: rotate(-5deg) rotateY(10deg);
+}
+.print-set .print-ticket {
+  right: 8%;
+  bottom: 10%;
+  width: 40%;
+  aspect-ratio: 1.75;
+  transform: rotate(9deg);
+  border-radius: 1cqw;
+  box-shadow: 0 1.1cqw 3.6cqw #000a;
+  background: #f4fae3;
+  display: grid;
+  grid-template-columns: 74% 26%;
+  overflow: hidden;
+  mask:
+    radial-gradient(circle at 74% 0%, transparent 1.1cqw, black 1.2cqw) intersect,
+    radial-gradient(circle at 74% 100%, transparent 1.1cqw, black 1.2cqw);
+}
+.ticket-image {
+  overflow: hidden;
+  position: relative;
+  margin: 1cqw 0 1cqw 1cqw;
+  border-radius: 0.6cqw;
+}
+.ticket-image img {
+  position: absolute;
+  width: 173%;
+  max-width: none;
+  left: -17%;
+  top: -23%;
+}
+.ticket-stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  border-left: 1px dashed #2228;
+  color: #0d2a1a;
+  font-size: 2.25cqw;
+  letter-spacing: -0.05em;
+}
+.ticket-stub b {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.ticket-stub i {
+  width: 34%;
+  height: 74%;
+  background: repeating-linear-gradient(
+    90deg,
+    #050707 0 0.15cqw,
+    transparent 0.15cqw 0.47cqw,
+    #050707 0.47cqw 0.91cqw,
+    transparent 0.91cqw 1.1cqw
+  );
+}
+
+/* Gestão jurídica. Documents pile up behind the browser. */
+[data-piece='crm-juridico'] {
+  --scene: radial-gradient(ellipse at top right, #faf0ff, #b4a3ff 55%, #6a51da);
+}
+.print-document {
+  width: 38%;
+  top: 14%;
+  left: 4%;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 1cqw #473b8d70;
+  opacity: 0.92;
+}
+[data-piece='crm-juridico'] .print-window {
+  width: 69%;
+  left: 17%;
+  top: 12%;
+  transform: rotate(2deg) rotateY(-10deg);
+}
+[data-piece='crm-juridico'] .print-handset {
+  width: 21%;
+  right: 7%;
+  top: 18%;
+  transform: rotateZ(-6deg);
+  border-radius: 3.25cqw;
+}
+[data-piece='crm-juridico'] .print-handset img {
+  border-radius: 2.64cqw;
+}
+
+/* Vitrine. The desktop and mobile storefront are independent surfaces. */
+[data-piece='isafe-techstore'] {
+  --scene: linear-gradient(137deg, #b3e5fa, #4789cd 62%, #152346);
+}
+[data-piece='isafe-techstore'] .print-wall {
+  overflow: hidden;
+}
+[data-piece='isafe-techstore'] .print-wall img {
+  height: 100%;
+  transform: scale(1.56);
+  object-position: 50% 38%;
+  opacity: 0.38;
+  filter: blur(5px);
+}
+[data-piece='isafe-techstore'] .print-window {
+  width: 96%;
+  left: 16%;
+  top: 7%;
+  transform: rotate(-4deg) rotateY(-15deg);
+}
+[data-piece='isafe-techstore'] .print-handset {
+  width: 29%;
+  left: 7%;
+  top: 17%;
+  transform: rotateZ(7deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .folio-piece:hover .folio-chapters {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  .folio-piece:hover .folio-jump {
+    color: var(--ink);
+    background: var(--lime);
+    transform: rotate(12deg);
+  }
+  .folio-piece:hover .print-gloss {
+    background-position: 5% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print-set {
+    transition: transform 0.7s var(--ease);
+  }
+  .print-set > span {
+    transition:
+      translate 0.68s var(--ease),
+      scale 0.7s var(--ease),
+      rotate 0.68s var(--ease);
+  }
+  .folio-art:hover .print-set {
+    transform: perspective(86cqw) rotateX(calc(-7deg * var(--y))) rotateY(calc(8deg * var(--x))) scale(1.03);
+  }
+  .folio-art:hover .print-window {
+    translate: calc(var(--x) * 3cqw) calc(var(--y) * 3cqw);
+  }
+  .folio-art:hover :is(.print-handset, .print-inset, .print-ticket) {
+    translate: calc(var(--x) * -6cqw) calc(var(--y) * -6cqw);
+    rotate: calc(-8deg * var(--x));
+  }
+  .folio-art:hover .left-hand {
+    translate: -5% 2%;
+  }
+  .folio-art:hover .right-hand {
+    translate: 6% -1%;
+  }
+  .folio-art:hover .print-b {
+    opacity: 1;
+    transition-delay: 0.75s;
+  }
+  .folio-piece[data-visible] .print-set {
+    animation: print-enter 0.84s var(--ease) backwards;
+  }
+  .folio-piece:nth-child(even) .print-set {
+    animation-delay: 0.09s;
+  }
+  @keyframes print-enter {
+    from {
+      translate: 0 9%;
+      scale: 0.94;
+      opacity: 0.1;
+    }
+  }
+}
+@media (max-width: 1040px) {
+  .folio-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .folio-piece:nth-child(n) {
+    grid-column: span 1;
+    --art-height: 30vw;
+  }
+  .folio-meta {
+    column-gap: 8px;
+    font-size: 10px;
+  }
+  [data-piece='guto-imoveis'] .print-window,
+  [data-piece='place-lounge'] .print-window {
+    top: 17%;
+  }
+  [data-piece='guto-imoveis'] .print-handset {
+    top: 21%;
+  }
+}
+@media (hover: none), (max-width: 880px) {
+  .folio-chapters,
+  .folio-piece:focus-within .folio-chapters,
+  .folio-piece:hover .folio-chapters {
+    position: static;
+    transform: none;
+    pointer-events: auto;
+    opacity: 1;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    justify-content: flex-start;
+    background: none;
+    margin-top: 6px;
+  }
+  .folio-chapters a {
+    padding-inline: 5px;
+    gap: 9px;
+    font-size: clamp(13px, 1.5vw, 16px);
+  }
+  .folio-chapters a:first-child {
+    padding-left: 0;
+  }
+  .folio-chapters a span {
+    border-bottom: 1px solid #fff4;
+  }
+}
+@media (max-width: 720px) {
+  .folio-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  .folio-piece:nth-child(n) {
+    --art-height: min(57vw, 384px);
+  }
+  .folio-head {
+    align-items: start;
+    gap: 16px;
+    flex-direction: column;
+    margin-bottom: 23px;
+  }
+  .folio-head h2 {
+    font-size: clamp(34px, 9vw, 56px);
+    max-width: 11em;
+  }
+  .folio .folio-more {
+    height: 44px;
+    padding-inline: 16px;
+    font-size: 14px;
+    gap: 11px;
+  }
+  .folio-caption {
+    margin-top: 17px;
+  }
+  .folio-meta {
+    font-size: clamp(10px, 2.6vw, 12px);
+  }
+  .folio-caption strong {
+    font-size: clamp(30px, 7.2vw, 40px);
+  }
+  .folio-chapters a {
+    font-size: clamp(13px, 3.6vw, 16px);
+    padding-inline: 4px;
+    gap: 6px;
+  }
+  .folio-chapters {
+    flex-wrap: wrap;
+  }
+  .folio-summary {
+    margin-top: 7px;
+    font-size: clamp(15px, 3.7vw, 18px);
+  }
+}

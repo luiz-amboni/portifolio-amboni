@@ -16,12 +16,5 @@ export const CONTACT_INFO = {
   LOCATION_SHORT: 'Criciúma, SC',
 } as const;
 
-/** Números contados no código dos projetos — não estimados. Ver src/data/projects.ts. */
-export const HEADLINE_STATS = [
-  { value: '9', label: 'sistemas em produção' },
-  { value: '6', label: 'anos em tecnologia' },
-  { value: '39', label: 'componentes no npm' },
-] as const;
-
 export const FORMSPREE_ENDPOINT =
   import.meta.env.VITE_FORMSPREE_ENDPOINT || '';

@@ -1,0 +1,153 @@
+.idea-shop {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 53% minmax(0, 1fr);
+  place-items: center stretch;
+  background:
+    radial-gradient(ellipse at 22% 31%, #fffaf3, transparent 50%),
+    linear-gradient(110deg, #efbca0, #ffdec3 61%, #fff0dd);
+  color: #1d1512;
+  text-align: left;
+  overflow: hidden;
+}
+.idea-shop-image {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.idea-shop-image::before {
+  position: absolute;
+  content: '';
+  width: 77%;
+  height: 6%;
+  bottom: 5%;
+  left: 12%;
+  background: radial-gradient(ellipse, #62260f52, transparent 67%);
+  filter: blur(0.48cqw);
+}
+.idea-shop-product {
+  position: absolute;
+  width: 99%;
+  height: 96%;
+  overflow: visible;
+  filter: drop-shadow(0 1.55cqw 1.22cqw #6e371731);
+}
+.idea-shop-product :is(stop, rect, path) {
+  transition:
+    stop-color 0.65s,
+    fill 0.65s,
+    stroke 0.65s;
+}
+.idea-shop-choice {
+  padding-right: 4cqw;
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  line-height: 1.12;
+}
+.idea-shop-choice strong {
+  font-size: clamp(15px, 5.45cqw, 33px);
+  letter-spacing: -0.055em;
+  font-weight: 640;
+  white-space: nowrap;
+}
+.idea-shop-choice > span:not(.sr-only) {
+  font-size: clamp(14px, 3.9cqw, 24px);
+  margin-top: 1.1cqw;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.idea-shop-colors {
+  display: flex;
+  align-items: center;
+  margin: 1.1cqw 0 1.6cqw -1.4cqw;
+}
+.idea-shop .idea-shop-colors button {
+  display: grid;
+  place-items: center;
+  height: clamp(34px, 10cqw, 57px);
+  width: clamp(34px, 8.6cqw, 51px);
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+}
+.idea-shop-colors i {
+  display: grid;
+  place-items: center;
+  width: clamp(21px, 5.6cqw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 2px #ffffff4a,
+    0 1px 1px #44221028;
+  transition: transform 0.2s;
+}
+.idea-shop-colors button:hover i {
+  transform: scale(1.08);
+}
+.idea-shop-colors [aria-pressed='true'] i {
+  outline: 1.5px solid #36221a;
+  outline-offset: max(2px, 0.48cqw);
+}
+.idea-shop-colors i svg {
+  width: 58%;
+  height: auto;
+  color: white;
+  stroke-width: 2.7;
+}
+.idea-shop .idea-shop-add {
+  border-radius: 6cqw;
+  background: #171411;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  font-size: clamp(13px, 3.4cqw, 21px);
+  font-weight: 565;
+  letter-spacing: -0.03em;
+  width: 100%;
+  height: clamp(35px, 10.2cqw, 57px);
+  padding: 0;
+  transition: background 0.2s;
+}
+.idea-shop .idea-shop-add svg {
+  width: 1.12em;
+  height: 1.12em;
+  stroke-width: 2.15;
+}
+.idea-shop .idea-shop-add:hover {
+  background: #39261b;
+}
+.idea-shop .idea-shop-add[aria-pressed='true'] {
+  background: #124d35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .idea-shop-product {
+    animation: idea-shop-hover 4.7s infinite ease-in-out;
+  }
+  .idea-shop-add[aria-pressed='true'] svg {
+    animation: idea-shop-check 0.52s both;
+  }
+  .idea-shop[data-active='false'] :is(.idea-shop-product, .idea-shop-add svg) {
+    animation-play-state: paused;
+  }
+}
+@keyframes idea-shop-hover {
+  50% {
+    transform: translateY(-1.3%) rotate(3deg);
+  }
+}
+@keyframes idea-shop-check {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  55% {
+    transform: scale(1.32);
+  }
+}

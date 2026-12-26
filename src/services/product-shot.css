@@ -1,0 +1,137 @@
+.engrave-film {
+  --sd-x: 0;
+  --sd-y: 0;
+  --sd-light: 47%;
+  --sd-hinge: 10deg;
+  position: relative;
+  perspective: 55em;
+  font-size: min(4.75cqw, 6.15cqh);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.engrave-film:before {
+  content: '';
+  position: absolute;
+  inset: 80% 7% 2%;
+  background: radial-gradient(ellipse at center, #0009, transparent 66%);
+}
+.engrave-film .sd-device {
+  transform: translateY(4.1em) rotateX(-18deg) rotateY(148deg) translateZ(1.65em);
+  transition: none;
+  animation: turn-laptop 3.35s cubic-bezier(0.33, 0.02, 0.24, 1) backwards;
+}
+.engrave-film .sd-hinge {
+  animation: none;
+}
+.engrave-film .sd-metal {
+  --sd-light: 30%;
+}
+.engrave-film[data-cut='1'] .sd-device {
+  transform: translateY(2.4em) rotateX(-8deg) rotateY(169deg) translateZ(2.3em);
+  animation: compose-name 1.1s var(--ease) backwards;
+}
+.etch-input {
+  position: absolute;
+  top: 69%;
+  box-shadow: 0 0.8em 2em #0007;
+  display: grid;
+  background: #181b1ae8;
+  border: 1px solid #d6fa50aa;
+  gap: 0.18em;
+  width: 12em;
+  padding: 0.62em 0.8em;
+  border-radius: 0.52em;
+  backdrop-filter: blur(20px);
+  animation: input-on 0.65s var(--ease) backwards;
+}
+.etch-input small {
+  font-size: max(0.6em, 12px);
+  color: var(--lime);
+}
+.etch-input strong {
+  font-weight: 480;
+  font-size: max(0.95em, 17px);
+  letter-spacing: -0.02em;
+  justify-self: start;
+  clip-path: inset(0);
+  animation: write-name 1.54s 0.65s steps(6) backwards;
+}
+.engrave-film[data-cut='2'] .sd-device {
+  transform: translateY(6.5em) rotateX(-8deg) rotateY(180deg) scale3d(1.33, 1.33, 1.33);
+  animation: etch-zoom 1s var(--ease) backwards;
+}
+.engrave-film[data-cut='2'] .sd-metal span {
+  animation: write-name 2.25s 0.8s linear backwards;
+}
+.etch-beam {
+  display: block;
+  position: absolute;
+  height: 2em;
+  width: 2px;
+  left: 32%;
+  top: 40%;
+  background: white;
+  box-shadow:
+    0 0 6px 2px var(--lime),
+    0 0 28px 4px #c4f85e;
+  animation: etch-sweep 2.25s 0.8s linear both;
+  opacity: 0;
+}
+.engrave-film[data-cut='3'] .sd-device {
+  transform: translateY(4.15em) rotateX(-13deg) rotateY(202deg) translateZ(2em);
+  animation: etch-finish 3s var(--ease) backwards;
+}
+@keyframes turn-laptop {
+  from {
+    transform: translateY(4.2em) rotateX(-18deg) rotateY(-22deg) translateZ(0);
+  }
+  52% {
+    transform: translateY(3.9em) rotateX(-27deg) rotateY(80deg) translateZ(1em);
+  }
+}
+@keyframes compose-name {
+  from {
+    transform: translateY(4.1em) rotateX(-18deg) rotateY(148deg) translateZ(1.65em);
+  }
+}
+@keyframes input-on {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes write-name {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes etch-zoom {
+  from {
+    transform: translateY(2.4em) rotateX(-8deg) rotateY(169deg) translateZ(2.3em);
+  }
+}
+@keyframes etch-sweep {
+  from {
+    left: 32%;
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+  to {
+    left: 68%;
+    opacity: 0;
+  }
+}
+@keyframes etch-finish {
+  from {
+    transform: translateY(6.5em) rotateX(-8deg) rotateY(180deg) scale3d(1.33, 1.33, 1.33);
+  }
+}

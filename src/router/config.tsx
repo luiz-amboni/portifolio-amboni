@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import NotFound from "../pages/NotFound";
+import LabPage from "../identity/LabPage";
 import Home from "../pages/home/page";
 import Resume from "../pages/resume/page";
 import Especialidades from "../pages/especialidades/page";
@@ -13,6 +14,7 @@ const routes: RouteObject[] = [
     path: "/",
     element: <Home />,
   },
+  {path:"/lab", element:<LabPage />},
   {
     path: "/curriculo",
     element: <Resume />,

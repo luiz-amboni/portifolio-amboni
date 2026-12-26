@@ -1,0 +1,266 @@
+.sd-orbit {
+  --sd-x: 0;
+  --sd-y: 0;
+  font-size: 0.87em;
+  width: 100%;
+  height: 100%;
+  perspective: 55em;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  background:
+    radial-gradient(ellipse 51% 11% at 50% 83%, #0009, transparent),
+    radial-gradient(ellipse 52% 46% at 50% 51%, #ccf6781f, transparent);
+}
+.sd-orbit[data-drag='true'] {
+  cursor: grabbing;
+}
+.sd-orbit[data-drag='true'] * {
+  transition: none;
+  animation: none;
+}
+.sd-device,
+.sd-hinge,
+.sd-chassis {
+  transform-style: preserve-3d;
+  width: 16em;
+  height: 10.4em;
+}
+.sd-device {
+  position: relative;
+  transform: translateY(var(--sd-height)) scale3d(var(--sd-scale), var(--sd-scale), var(--sd-scale))
+    rotateX(calc(var(--sd-pitch) - 4deg * var(--sd-y))) rotateY(calc(var(--sd-yaw) + 15deg * var(--sd-x)))
+    translateZ(var(--sd-axis));
+  transition: transform 0.85s var(--ease);
+  animation: sd-reveal 1.5s cubic-bezier(0.45, 0.08, 0.23, 1) backwards;
+}
+.sd-hinge,
+.sd-chassis {
+  position: absolute;
+  inset: 0;
+}
+.sd-chassis {
+  transform: rotateX(90deg);
+}
+.sd-deck {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(175deg, #555a62, #a9abb1 32%, #dcdfdf 94%, #fff);
+  border: 1px solid #ccc;
+  box-shadow: inset 0 0 0.13em #ffff;
+  border-radius: 0.43em;
+}
+.sd-deck::before,
+.sd-deck::after {
+  position: absolute;
+  content: '';
+  top: 9%;
+  left: 1.6%;
+  width: 3%;
+  height: 51%;
+  background: radial-gradient(#505257 40%, transparent 41%) 0 0/0.11em 0.12em;
+}
+.sd-deck::after {
+  left: auto;
+  right: 1.6%;
+}
+.sd-edge {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.sd-front,
+.sd-back {
+  width: 99%;
+  left: 0.5%;
+  height: 0.41em;
+  transform-origin: top;
+  border-radius: 0 0 0.32em 0.32em;
+  background: linear-gradient(174deg, #74757d, #eee 70%, #888);
+  box-shadow: inset 0 -0.13em 0.12em #27272b82;
+}
+.sd-front {
+  top: 99%;
+  transform: rotateX(-90deg);
+}
+.sd-front::after {
+  content: '';
+  position: absolute;
+  inset: 0 41% 63%;
+  border-radius: 0 0 0.4em 0.4em;
+  background: #696a70;
+}
+.sd-back {
+  top: 1%;
+  transform: rotateY(180deg) rotateX(90deg);
+  background: linear-gradient(#292929 42%, #b3b6b9);
+}
+.sd-left,
+.sd-right {
+  width: 0.41em;
+  inset-block: 1%;
+  background: linear-gradient(90deg, #42464b, #c8caca 58%, #646569);
+  border-radius: 0.1em;
+}
+.sd-left {
+  left: 0.5%;
+  transform-origin: left;
+  transform: translateZ(-0.41em) rotateY(-90deg);
+}
+.sd-right {
+  right: 0.5%;
+  transform-origin: right;
+  transform: translateZ(-0.41em) rotateY(90deg);
+}
+.sd-left::after,
+.sd-right::after {
+  content: '';
+  position: absolute;
+  inset: 9% 25% 85%;
+  background: #1b1c1c;
+  border-radius: 0.2em;
+  box-shadow: 0 0.88em #1b1c1c;
+}
+.sd-keyboard {
+  position: absolute;
+  inset: 7% 6% 38%;
+  display: grid;
+  grid-template-rows: 0.7fr repeat(5, 1fr);
+  gap: 0.094em;
+  padding: 0.12em;
+  border-radius: 0.22em;
+  background: #44464b;
+}
+.sd-keyboard div {
+  display: flex;
+  gap: 0.1em;
+}
+.sd-keyboard i {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #202126, #0a0a0c);
+  border-radius: 0.1em;
+  box-shadow: 0 0.06em #bbb9;
+}
+.sd-keyboard i::after {
+  content: '';
+  width: 0.12em;
+  height: 0.09em;
+  background: #eee8;
+}
+.sd-pad {
+  position: absolute;
+  inset: 64% 30% 2.4%;
+  border: 1px solid #777a8099;
+  border-radius: 0.24em;
+  background: #dcdedd36;
+}
+.sd-hinge {
+  transform-origin: bottom center;
+  transform: translateY(-5.2em) translateZ(-5.02em) rotateX(var(--sd-hinge));
+  transition: transform 0.78s var(--ease);
+  animation: sd-unfold 1.05s var(--ease) backwards;
+}
+.sd-glass,
+.sd-metal {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 0.45em;
+  border: 0.05em solid #ddd;
+  box-shadow:
+    0 0 0.04em #131516,
+    0.09em 0 0.04em #686971,
+    -0.09em 0 0.04em #aaa;
+}
+.sd-glass {
+  padding: 0.27em 0.25em 0.39em;
+  background: #080909;
+  transform: translateZ(0.07em);
+}
+.sd-display {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 20% 0%, #6d8342, transparent 47%),
+    linear-gradient(145deg, #191e1c, #151a19 50%, #5d6c36 175%);
+  overflow: hidden;
+  border-radius: 0.26em;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--lime);
+}
+.sd-display::before {
+  content: '';
+  background: radial-gradient(circle at 50% 40%, #365764 5%, #060707 8%);
+  border-radius: 0 0 0.14em 0.14em;
+  position: absolute;
+  inset: 0 45% 95%;
+}
+.sd-display svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+}
+.sd-display img {
+  width: 24%;
+  position: relative;
+  filter: drop-shadow(0 0.1em 0.3em #101701);
+}
+.sd-metal {
+  transform: rotateY(180deg) translateZ(0.07em);
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(117deg, #fff0 30%, #ffffff73 45%, #fff0 62%) calc(var(--sd-light) + 40% * var(--sd-x))
+      50%/210% 100%,
+    repeating-linear-gradient(0deg, #ffffff0a 0 1px, #00000004 1px 2px),
+    linear-gradient(148deg, #94969c, #cbcdd1 26%, #e1e3e7 47%, #92949b 100%);
+  box-shadow:
+    inset 0 0 0.13em #fff,
+    inset 0 0 0.36em #05091166,
+    0.1em 0.1em 0.04em #83848a;
+  transition: background-position 0.74s var(--ease);
+}
+.sd-metal span {
+  position: relative;
+  max-width: 89%;
+  font-size: 1.24em;
+  font-weight: 680;
+  color: #34393e;
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0.05em #fff9;
+  overflow-wrap: anywhere;
+}
+.sd-metal span::after {
+  content: '';
+}
+.sd-orbit[data-touched] .sd-device,
+.sd-orbit[data-touched] .sd-hinge {
+  animation: none;
+}
+@keyframes sd-reveal {
+  0% {
+    transform: translateY(1em) scale3d(0.91, 0.91, 0.91) rotateX(-32deg) rotateY(14deg);
+  }
+  28% {
+    transform: translateY(3.7em) scale3d(0.83, 0.83, 0.83) rotateX(-21deg) rotateY(23deg);
+  }
+}
+@keyframes sd-unfold {
+  from {
+    transform: translateY(-5.2em) translateZ(-5.02em) rotateX(-86deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-orbit {
+    --sd-x: 0 !important;
+    --sd-y: 0 !important;
+  }
+}

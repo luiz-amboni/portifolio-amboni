@@ -1,256 +1,383 @@
-import { useState, type FormEvent } from 'react';
-import { useScrollAnimation } from '../../../hooks/useScrollAnimation';
-import { CONTACT_INFO, FORMSPREE_ENDPOINT } from '../../../constants';
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { ArrowUpRight, Check, Copy, Mail, MessageCircle, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { CONTACT_INFO as me, FORMSPREE_ENDPOINT } from '../../../constants';
+import './personal.css';
+import './contact.css';
 
-const PROJECT_TYPES = [
-  { value: 'sistema', label: '🖥️ Sistema sob medida (CRM, painel, área do cliente)' },
-  { value: 'ecommerce', label: '🛒 E-commerce ou checkout próprio' },
-  { value: 'integracao', label: '🔗 Integração (ERP, pagamento, marketplace, WhatsApp)' },
-  { value: 'automacao-ia', label: '🤖 Automação de processo, inclusive com IA' },
-  { value: 'site', label: '🌐 Site institucional ou landing page' },
-  { value: 'manutencao', label: '🛠️ Assumir a manutenção de um sistema existente' },
-  { value: 'outro', label: 'Outro' },
+// Five creases converge at the nose. Each point has a depth so the wings
+// and the printed monogram stay attached when the visitor tilts the plane.
+const paper = [
+  [693, 62, 0],
+  [42, 226, -163],
+  [242, 307, -43],
+  [258, 472, -57],
+  [318, 346, 16],
+  [506, 506, 176],
 ];
 
-const ContactSection = () => {
-  const { ref, isVisible } = useScrollAnimation();
-  const [formData, setFormData] = useState({
-    name: '', email: '', phone: '', projectType: '', message: '',
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [errorMsg, setErrorMsg] = useState('');
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
-      setErrorMsg('Preencha nome, e-mail e mensagem.');
-      setSubmitStatus('error');
-      setTimeout(() => setSubmitStatus('idle'), 4000);
-      return;
+function PaperPlane() {
+  const svg = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const scene = svg.current;
+    const section = scene.closest('section');
+    const faces = scene.querySelectorAll<SVGGElement>('[data-fold]');
+    const trail = scene.querySelector<SVGPathElement>('#dispatch-route');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let x = 0,
+      y = 0,
+      targetX = 0,
+      targetY = 0,
+      frame = 0;
+    function draw() {
+      frame = 0;
+      x += (targetX - x) * 0.12;
+      y += (targetY - y) * 0.12;
+      const pitch = y * -0.31,
+        yaw = x * 0.3;
+      const projected = paper.map(([px, py, z]) => {
+        const dx = px - 352,
+          dy = py - 278;
+        const depth = z * Math.cos(yaw) - dx * Math.sin(yaw);
+        return [
+          352 + x * 22 + dx * Math.cos(yaw) + z * Math.sin(yaw),
+          278 + y * 23 + dy * Math.cos(pitch) - depth * Math.sin(pitch),
+        ];
+      });
+      // Affine map from each original triangle to the same three projected
+      // corners. The artwork and its light gradients transform together.
+      const [u, v] = paper[0],
+        [h, k] = projected[0];
+      faces.forEach((face, i) => {
+        const [a, b] = paper[i + 1],
+          [c, d] = paper[i + 2];
+        const [A, B] = projected[i + 1],
+          [C, D] = projected[i + 2];
+        const det = (a - u) * (d - v) - (c - u) * (b - v);
+        const p = ((A - h) * (d - v) - (C - h) * (b - v)) / det;
+        const q = ((B - k) * (d - v) - (D - k) * (b - v)) / det;
+        const r = ((C - h) * (a - u) - (A - h) * (c - u)) / det;
+        const s = ((D - k) * (a - u) - (B - k) * (c - u)) / det;
+        face.setAttribute(
+          'transform',
+          'matrix(' + [p, q, r, s, h - p * u - r * v, k - q * u - s * v].join(' ') + ')',
+        );
+      });
+      const [endX, endY] = projected[3];
+      trail.setAttribute(
+        'd',
+        'M-170 661 C-48 511 220 611 181 458 C145 331 -68 540 81 534 Q154 531 ' + endX + ' ' + (endY - 68),
+      );
+      if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.001) frame = requestAnimationFrame(draw);
     }
+    const aim = (event?: PointerEvent) => {
+      if (motion.matches || (event?.target instanceof Element && event.target.closest('dialog'))) return;
+      const bounds = section.getBoundingClientRect();
+      const clamp = (value: number) => Math.min(1, Math.max(-1, value));
+      targetX = event ? clamp(((event.clientX - bounds.left) / bounds.width) * 2 - 1) : 0;
+      targetY = event ? clamp(((event.clientY - bounds.top) / bounds.height) * 2 - 1) : 0;
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+    const reset = () => aim();
+    const stop = () => {
+      if (!motion.matches) return;
+      cancelAnimationFrame(frame);
+      frame = x = y = targetX = targetY = 0;
+      draw();
+    };
+    section.addEventListener('pointermove', aim);
+    section.addEventListener('pointerdown', aim);
+    section.addEventListener('pointerleave', reset);
+    section.addEventListener('pointercancel', reset);
+    motion.addEventListener('change', stop);
+    return () => {
+      cancelAnimationFrame(frame);
+      section.removeEventListener('pointermove', aim);
+      section.removeEventListener('pointerdown', aim);
+      section.removeEventListener('pointerleave', reset);
+      section.removeEventListener('pointercancel', reset);
+      motion.removeEventListener('change', stop);
+    };
+  }, []);
+  return (
+    <div className="dispatch-art" aria-hidden="true">
+      <svg ref={svg} viewBox="0 0 740 605" fill="none" focusable="false">
+        <defs>
+          <linearGradient
+            id="dispatch-far"
+            gradientUnits="userSpaceOnUse"
+            x1="267"
+            y1="180"
+            x2="334"
+            y2="316"
+          >
+            <stop stopColor="#efffb2" />
+            <stop offset=".55" stopColor="#d8fa4c" />
+            <stop offset=".95" stopColor="#95b319" />
+          </linearGradient>
+          <linearGradient
+            id="dispatch-spine"
+            gradientUnits="userSpaceOnUse"
+            x1="256"
+            y1="278"
+            x2="348"
+            y2="399"
+          >
+            <stop stopColor="#a0b529" />
+            <stop offset=".43" stopColor="#6a7b0c" />
+            <stop offset=".9" stopColor="#354309" />
+          </linearGradient>
+          <linearGradient
+            id="dispatch-inside"
+            gradientUnits="userSpaceOnUse"
+            x1="309"
+            y1="302"
+            x2="415"
+            y2="409"
+          >
+            <stop stopColor="#222907" />
+            <stop offset=".48" stopColor="#434f08" />
+            <stop offset="1" stopColor="#85991c" />
+          </linearGradient>
+          <linearGradient
+            id="dispatch-near"
+            gradientUnits="userSpaceOnUse"
+            x1="421"
+            y1="215"
+            x2="614"
+            y2="402"
+          >
+            <stop stopColor="#f5ffc5" />
+            <stop offset=".25" stopColor="#e4ff83" />
+            <stop offset=".63" stopColor="#d1f747" />
+            <stop offset="1" stopColor="#b3d229" />
+          </linearGradient>
+          <linearGradient id="dispatch-line" x1="0" y1="1" x2="1" y2="0">
+            <stop stopColor="#d6fa50" stopOpacity="0" />
+            <stop offset=".46" stopColor="#d6fa50" stopOpacity=".52" />
+            <stop offset="1" stopColor="#e5ff89" />
+          </linearGradient>
+          <path
+            id="dispatch-route"
+            d="M-170 661 C-48 511 220 611 181 458 C145 331 -68 540 81 534 Q154 531 258 404"
+          />
+        </defs>
+        <g stroke="url(#dispatch-line)" strokeWidth="2.2" strokeLinecap="round">
+          <use href="#dispatch-route" strokeDasharray="8 10" className="dispatch-route" />
+        </g>
+        <g className="dispatch-airframe" strokeLinejoin="round">
+          <g data-fold="">
+            <path d="M42 226 693 62 242 307Z" fill="url(#dispatch-far)" stroke="#d4ee67" strokeWidth="1.5" />
+            <path d="M42 226 693 62 142 222Z" fill="#fffffc" opacity=".23" />
+            <path d="M42 226 242 307" stroke="#98ae31" strokeWidth="2" />
+          </g>
+          <g data-fold="">
+            <path d="M242 307 693 62 258 472Z" fill="url(#dispatch-spine)" stroke="#839722" />
+            <path d="M242 307 693 62 249 317Z" fill="#d8f465" opacity=".4" />
+            <path d="M258 472 242 307 693 62" stroke="#efffab" strokeWidth="1.6" />
+          </g>
+          <g data-fold="">
+            <path d="M258 472 693 62 318 346Z" fill="url(#dispatch-inside)" stroke="#354308" />
+            <path d="M258 472 693 62" stroke="#c6dd5b" strokeWidth="1.3" />
+          </g>
+          <g data-fold="">
+            <path
+              d="M318 346 693 62 506 506Z"
+              fill="url(#dispatch-near)"
+              stroke="#dcff6b"
+              strokeWidth="1.5"
+            />
+            <path d="M318 346 693 62 331 353Z" fill="#f8ffdf" opacity=".65" />
+            <path d="M318 346 506 506 693 62" stroke="#98b129" strokeWidth="2" />
+            <path d="M318 346 693 62" stroke="#faffdd" strokeWidth="2.4" />
+            <g fill="#182100" transform="matrix(1.43 1.23 -1.31 1.41 466 302)">
+              <path d="M1 36 21 2h10L11 36zM16 36 26 19h10L26 36zM30 36 35.4 26.6 30 17.3 35.2 8.3 51 36Z" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+}
 
-    // Sem endpoint configurado o envio falharia calado — melhor mandar a pessoa
-    // para o WhatsApp do que fingir que a mensagem chegou.
-    if (!FORMSPREE_ENDPOINT) {
-      setErrorMsg('O formulário está fora do ar agora. Chame no WhatsApp ou por e-mail — respondo do mesmo jeito.');
-      setSubmitStatus('error');
-      return;
-    }
-
-    setIsSubmitting(true);
+const areas = [
+  'Ainda estou definindo',
+  'Loja virtual',
+  'Sistema sob medida',
+  'Automação',
+  'Site ou interface',
+  'Segurança digital',
+  'Outro',
+];
+export default function ContactSection({ dialog }: { dialog: RefObject<HTMLDialogElement | null> }) {
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+  const { search } = useLocation();
+  const [picked, choose] = useState<string>();
+  const area =
+    picked ?? (new URLSearchParams(search).get('servico') === 'seguranca' ? 'Segurança digital' : areas[0]);
+  const [message, write] = useState('');
+  const [status, update] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const text =
+    'Olá, Luiz! Vi seu portfólio e gostaria de conversar sobre um projeto.\n' + area + '\n' + message.trim();
+  const email =
+    'mailto:' +
+    me.EMAIL +
+    '?subject=' +
+    encodeURIComponent('Projeto · ' + area) +
+    '&body=' +
+    encodeURIComponent(text);
+  const whats = me.WHATSAPP_LINK + '?text=' + encodeURIComponent(text);
+  async function copy() {
     try {
-      const response = await fetch(FORMSPREE_ENDPOINT, {
+      await navigator.clipboard.writeText(me.EMAIL);
+      setCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      const address = document.querySelector('.dispatch-mail a');
+      if (address) window.getSelection()?.selectAllChildren(address);
+    }
+  }
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!FORMSPREE_ENDPOINT || status === 'sending' || status === 'sent') return;
+    const data = new FormData(e.currentTarget);
+    if (!message.trim()) return;
+    update('sending');
+    try {
+      const result = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nome: formData.name,
-          email: formData.email,
-          telefone: formData.phone,
-          tipo_de_projeto: PROJECT_TYPES.find((t) => t.value === formData.projectType)?.label || '—',
-          mensagem: formData.message,
+          ...Object.fromEntries(data),
+          tipo_de_projeto: area,
+          mensagem: message.trim(),
         }),
       });
-
-      if (response.ok) {
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', phone: '', projectType: '', message: '' });
-        setTimeout(() => setSubmitStatus('idle'), 6000);
-      } else {
-        setErrorMsg('Não consegui enviar. Tente pelo WhatsApp — é mais rápido.');
-        setSubmitStatus('error');
-      }
+      update(result.ok ? 'sent' : 'error');
     } catch {
-      setErrorMsg('Sem conexão com o servidor de e-mail. Chame no WhatsApp.');
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
+      update('error');
     }
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const inputClass =
-    'w-full px-4 py-3 bg-[#141414] border border-[#1e1e1e] rounded-xl text-white placeholder-[#404040] focus:outline-none focus:border-[#c8a96e]/60 focus:ring-1 focus:ring-[#c8a96e]/30 transition-all duration-300 text-sm';
-
-  const contactItems = [
-    {
-      icon: 'ri-whatsapp-line',
-      title: 'WhatsApp',
-      sub: 'O caminho mais rápido — costumo responder no mesmo dia',
-      link: CONTACT_INFO.WHATSAPP_MSG,
-      label: CONTACT_INFO.PHONE,
-    },
-    {
-      icon: 'ri-mail-line',
-      title: 'E-mail',
-      sub: 'Para proposta formal e troca de documento',
-      link: `mailto:${CONTACT_INFO.EMAIL}`,
-      label: CONTACT_INFO.EMAIL,
-    },
-    {
-      icon: 'ri-linkedin-box-line',
-      title: 'LinkedIn',
-      sub: 'Onde publico os bastidores de cada projeto',
-      link: CONTACT_INFO.LINKEDIN,
-      label: 'in/luizamboni',
-    },
-    {
-      icon: 'ri-map-pin-line',
-      title: 'Onde eu estou',
-      sub: 'Presencial na região, remoto para o Brasil',
-      label: CONTACT_INFO.LOCATION,
-    },
-  ];
-
+  }
   return (
-    <section
-      id="contato"
-      ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-20 md:py-32 overflow-hidden"
-      style={{ background: '#0f0f0f' }}
-    >
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#c8a96e]/20 to-transparent"></div>
-
-      <div className="container mx-auto px-5 md:px-6 relative z-10">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10 md:mb-16">
-            <p className="font-mono text-xs text-[#c8a96e] mb-4 tracking-widest">// CONTATO</p>
-            <h2
-              className={`text-4xl sm:text-5xl md:text-6xl font-bold mb-6 transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-              }`}
+    <section id="contato" aria-labelledby="dispatch-title" className="dispatch">
+      <div className="shell dispatch-wrap" data-reveal>
+        <div className="dispatch-title">
+          <p className="overline">Contato</p>
+          <h2 id="dispatch-title">
+            Vamos criar
+            <br />
+            juntos<span>?</span>
+          </h2>
+        </div>
+        <PaperPlane />
+        <div className="dispatch-details">
+          <p>Me conte o que você quer criar, automatizar ou proteger.</p>
+          <div className="dispatch-actions">
+            <button
+              type="button"
+              className="pill"
+              aria-haspopup="dialog"
+              onClick={() => dialog.current?.showModal()}
             >
-              <span className="text-white">Tem um processo que hoje mora numa</span>{' '}
-              <span style={{
-                background: 'linear-gradient(90deg, #c8a96e, #ffffff)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}>planilha?</span>
-            </h2>
-            <p
-              className={`text-[#707070] text-base md:text-lg max-w-2xl mx-auto leading-relaxed transition-all duration-700 delay-100 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-              }`}
-            >
-              É exatamente esse tipo de problema que eu resolvo. Me conte como a operação
-              funciona hoje — a primeira conversa é só pergunta, e não custa nada.
-            </p>
+              Contar sobre o projeto <ArrowUpRight aria-hidden="true" size={20} />
+            </button>
+            <a href={me.WHATSAPP_MSG} rel="noopener noreferrer" target="_blank" className="pill">
+              <MessageCircle aria-hidden="true" size={19} /> WhatsApp
+            </a>
           </div>
-
-          <div className="grid md:grid-cols-2 gap-10 md:gap-12 items-start">
-            {/* Formulário */}
-            <div className={`transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-              <form id="contact-form" onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="block text-[#909090] font-medium mb-2 text-sm">Nome completo *</label>
-                  <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required className={inputClass} placeholder="Seu nome" />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-[#909090] font-medium mb-2 text-sm">E-mail *</label>
-                  <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required className={inputClass} placeholder="seu@email.com" />
-                </div>
-                <div>
-                  <label htmlFor="phone" className="block text-[#909090] font-medium mb-2 text-sm">Telefone (opcional)</label>
-                  <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} className={inputClass} placeholder="(48) 99999-9999" />
-                </div>
-                <div>
-                  <label htmlFor="projectType" className="block text-[#909090] font-medium mb-2 text-sm">O que você precisa</label>
-                  <select id="projectType" name="projectType" value={formData.projectType} onChange={handleChange} className={`${inputClass} cursor-pointer`}>
-                    <option value="">Selecione uma opção</option>
-                    {PROJECT_TYPES.map((t) => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="message" className="block text-[#909090] font-medium mb-2 text-sm">Como funciona hoje? *</label>
-                  <textarea
-                    id="message" name="message" value={formData.message} onChange={handleChange}
-                    required maxLength={800} rows={5} className={`${inputClass} resize-none`}
-                    placeholder="Ex.: hoje a gente controla os pedidos numa planilha e o estoque quase nunca bate…"
-                  ></textarea>
-                  <p className="text-[#404040] text-xs mt-1">{formData.message.length}/800 caracteres</p>
-                </div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full px-8 py-4 font-bold rounded-xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap cursor-pointer text-[#0f0f0f]"
-                  style={{ background: 'linear-gradient(135deg, #c8a96e, #b8945a)' }}
-                >
-                  {isSubmitting ? 'Enviando...' : 'Enviar mensagem'}
-                </button>
-
-                {submitStatus === 'success' && (
-                  <div className="p-4 bg-[#c8a96e]/10 border border-[#c8a96e]/40 rounded-xl">
-                    <p className="text-[#c8a96e] text-center font-medium text-sm">
-                      ✓ Mensagem enviada. Retorno em até um dia útil.
-                    </p>
-                  </div>
-                )}
-                {submitStatus === 'error' && (
-                  <div className="p-4 bg-red-500/10 border border-red-500/40 rounded-xl space-y-3">
-                    <p className="text-red-400 text-center font-medium text-sm">{errorMsg}</p>
-                    <a
-                      href={CONTACT_INFO.WHATSAPP_MSG}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-center text-[#c8a96e] text-sm font-mono underline cursor-pointer"
-                    >
-                      Abrir o WhatsApp
-                    </a>
-                  </div>
-                )}
-              </form>
-            </div>
-
-            {/* Informações de Contato */}
-            <div className={`space-y-5 transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-              {contactItems.map((item) => (
-                <div key={item.title} className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-6 hover:border-[#c8a96e]/30 transition-all duration-300 group">
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 bg-[#c8a96e]/10 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-[#c8a96e]/20 transition-all duration-300">
-                      <i className={`${item.icon} text-xl text-[#c8a96e]`}></i>
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-white font-bold text-base mb-1">{item.title}</h3>
-                      <p className="text-[#505050] text-sm mb-2 leading-snug">{item.sub}</p>
-                      {item.link ? (
-                        <a
-                          href={item.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#c8a96e] text-sm font-medium hover:text-[#d4b896] transition-colors cursor-pointer break-all"
-                        >
-                          {item.label}
-                        </a>
-                      ) : (
-                        <p className="text-[#c8a96e] text-sm font-medium">{item.label}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              <div className="bg-[#111111] border border-[#1c1c1c] rounded-xl p-6">
-                <p className="font-mono text-[11px] text-[#c8a96e] tracking-widest mb-3">// ANTES DE VOCÊ ESCREVER</p>
-                <p className="text-[#707070] text-sm leading-relaxed">
-                  Não precisa chegar com escopo pronto nem saber qual tecnologia usar. Traga o
-                  problema — o que trava, quem sofre com isso e quanto tempo custa por semana. O
-                  resto é meu trabalho.
-                </p>
-              </div>
-            </div>
+          <div className="dispatch-mail">
+            <a href={'mailto:' + me.EMAIL}>{me.EMAIL}</a>
+            <button type="button" aria-label="Copiar e-mail" onClick={copy} title="Copiar e-mail">
+              {copied ? <Check aria-hidden="true" size={18} /> : <Copy aria-hidden="true" size={17} />}
+            </button>
+            <span role="status">{copied ? 'Copiado' : ''}</span>
           </div>
         </div>
       </div>
+      <dialog
+        ref={dialog}
+        aria-labelledby="brief-title"
+        className="brief dispatch-brief"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <form onSubmit={send}>
+          <button
+            className="brief-x"
+            type="button"
+            onClick={() => dialog.current.close()}
+            aria-label="Fechar"
+          >
+            <X size={20} />
+          </button>
+          <p className="overline">Seu projeto</p>
+          <h2 id="brief-title">O que você tem em mente?</h2>
+          <div role="group" aria-label="Tipo de projeto">
+            {areas.map((a) => (
+              <button type="button" key={a} aria-pressed={area === a} onClick={() => choose(a)}>
+                {a}
+              </button>
+            ))}
+          </div>
+          <label>
+            Sobre o projeto
+            <textarea
+              rows={4}
+              maxLength={850}
+              value={message}
+              onChange={(e) => write(e.target.value)}
+              required
+              placeholder={
+                area === 'Segurança digital'
+                  ? 'O que você quer proteger? Descreva a situação sem incluir senhas ou dados privados.'
+                  : 'Pode escrever do seu jeito. O que você gostaria de criar ou facilitar no seu dia a dia?'
+              }
+            />
+          </label>
+          {FORMSPREE_ENDPOINT && status !== 'sent' && (
+            <>
+              <label>
+                Nome
+                <input name="nome" autoComplete="name" maxLength={100} required />
+              </label>
+              <label>
+                E-mail
+                <input name="email" autoComplete="email" type="email" required />
+              </label>
+              <button disabled={status === 'sending' || !message.trim()} className="pill dark" type="submit">
+                {status === 'sending' ? 'Enviando…' : 'Enviar mensagem'} <ArrowUpRight size={17} />
+              </button>
+            </>
+          )}
+          {status === 'sent' ? (
+            <p role="status">Obrigado! Recebi sua mensagem.</p>
+          ) : (
+            <>
+              {status === 'error' && (
+                <p role="alert">O envio falhou. Você pode usar o WhatsApp ou o e-mail abaixo.</p>
+              )}
+              <p>Abra a conversa com o texto pronto. Você confere antes de enviar.</p>
+              <div className="send-options">
+                <a className="pill dark" rel="noopener noreferrer" target="_blank" href={whats}>
+                  <MessageCircle size={17} />
+                  WhatsApp
+                </a>
+                <a className="pill" href={email}>
+                  <Mail size={17} />
+                  E-mail
+                </a>
+              </div>
+            </>
+          )}
+          <Link to="/politica-privacidade" onClick={() => dialog.current?.close()}>
+            Privacidade
+          </Link>
+        </form>
+      </dialog>
     </section>
   );
-};
-
-export default ContactSection;
+}

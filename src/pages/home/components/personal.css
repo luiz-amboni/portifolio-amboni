@@ -1,0 +1,184 @@
+.reach {
+  background: var(--lime);
+  padding: clamp(62px, 7vw, 126px) 0 clamp(64px, 9vw, 156px);
+  color: var(--ink);
+}
+.reach .overline:before {
+  background: currentcolor;
+}
+.invitation {
+  display: flex;
+  align-items: flex-end;
+  gap: 8%;
+  margin-top: 50px;
+}
+.invitation h2 {
+  font-weight: 570;
+  font-size: min(11vw, 190px);
+  line-height: 0.89;
+  letter-spacing: -0.088em;
+  margin-left: -0.065em;
+  flex: 1;
+}
+.reach-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  width: 35%;
+  align-items: flex-start;
+  min-width: 278px;
+}
+.reach-actions > .pill {
+  height: 60px;
+  padding: 0 26px;
+  font-size: 17px;
+  gap: 30px;
+  margin-bottom: 14px;
+}
+.reach-actions .under,
+.reach-actions > span {
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 510;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+}
+.reach-actions > span {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.reach-actions > span button,
+.brief-x {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 100%;
+}
+.reach-actions > span button:hover,
+.brief-x:hover {
+  background: #0001;
+}
+.reach-actions small {
+  position: absolute;
+  right: 0;
+  bottom: -19px;
+  font-size: 13px;
+}
+body:has(.brief[open]) {
+  overflow: hidden;
+}
+.brief {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100vw - 32px), 540px);
+  max-height: 90dvh;
+  padding: 0;
+  border: none;
+  background: var(--paper);
+  border-radius: 24px;
+  color: var(--ink);
+}
+.brief[open] {
+  animation: arrive 0.35s var(--ease);
+}
+.brief::backdrop {
+  background: rgb(15 15 15/0.5);
+  backdrop-filter: blur(8px);
+}
+.brief form {
+  padding: clamp(24px, 4vw, 42px);
+}
+.brief-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.brief h2 {
+  font-size: clamp(30px, 4vw, 45px);
+  font-weight: 565;
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+  margin: 0 30px 22px 0;
+}
+.brief [role='group'],
+.send-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.brief [role='group'] button,
+.brief .send-options a:not(.dark) {
+  border: 1px solid var(--line);
+  border-radius: 100px;
+}
+.brief [role='group'] button {
+  padding: 10px 15px;
+  font-size: 14px;
+}
+.brief [role='group'] [aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.brief label {
+  display: block;
+  font-weight: 550;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.brief input,
+.brief textarea {
+  box-sizing: border-box;
+  display: block;
+  background: white;
+  border: 1px solid #c6c6c1;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 13px;
+  border-radius: 10px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.brief p,
+.brief form > a {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 14px 0;
+}
+.brief form > a {
+  text-decoration: underline;
+}
+.brief :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.send-options a {
+  gap: 8px;
+  flex: 1;
+}
+@media (max-width: 800px) {
+  .invitation {
+    flex-direction: column;
+    gap: 40px;
+    align-items: flex-start;
+    margin-top: 30px;
+  }
+  .invitation h2 {
+    font-size: 16vw;
+  }
+  .reach-actions {
+    width: 100%;
+    gap: 12px;
+    min-width: 0;
+  }
+  .reach-actions > .pill {
+    height: 54px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,120 @@
+.idea-site {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 100%;
+  background: radial-gradient(ellipse 69% 134% at 91% 100%, #602619, transparent 78%), #141313;
+  isolation: isolate;
+}
+.idea-site::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(ellipse 62% 110% at 85% 44%, #49399d, transparent 90%), #131226;
+  opacity: 0;
+  transition: opacity 1.15s;
+}
+.idea-site[data-shape='1']::before {
+  opacity: 1;
+}
+.idea-site[data-shape='2'] {
+  background: radial-gradient(ellipse 66% 120% at 82% 40%, #979693, transparent), #131516;
+}
+.idea-exhibit {
+  padding-left: 6cqw;
+}
+.idea-exhibit small {
+  display: block;
+  font: 400 max(9px, 2.1cqw) var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.idea-exhibit b {
+  display: block;
+  margin: 2.5cqw 0 4.6cqw;
+  font-size: 8.65cqw;
+  font-weight: 550;
+  line-height: 0.94;
+  letter-spacing: -0.077em;
+}
+.idea-exhibit button {
+  padding: 0 3.6cqw;
+  min-height: max(36px, 8cqw);
+  background: var(--lime);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8cqw;
+  font-size: max(12px, 2.85cqw);
+  font-weight: 560;
+  border-radius: 90px;
+  transition: background 0.2s;
+}
+.idea-exhibit button:hover {
+  background: #fff;
+}
+.idea-exhibit svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.idea-art {
+  position: absolute;
+  height: 117%;
+  width: 56%;
+  right: -3%;
+  top: -8.5%;
+  z-index: -1;
+}
+.idea-art :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.idea-draft {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #283122;
+  background:
+    radial-gradient(#19360e18 1px, transparent 1px) 0 0/14px 14px,
+    #fafbf6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .idea-draft {
+    display: block;
+    animation: draft-reveal 0.72s var(--ease) 0.96s both;
+  }
+  .idea-draft path {
+    stroke-dasharray: 1;
+    animation: draft-line 0.65s ease-out both;
+  }
+  .idea-draft path:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+  .idea-draft path:nth-child(3) {
+    animation-delay: 0.45s;
+  }
+}
+@keyframes draft-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draft-reveal {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+    visibility: hidden;
+  }
+}

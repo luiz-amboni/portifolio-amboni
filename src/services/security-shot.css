@@ -1,0 +1,222 @@
+.guard {
+  --glass: #66e8ff;
+  display: grid;
+  grid-template-columns: 36% 64%;
+  width: min(94cqw, 146cqh);
+  height: min(88cqh, 72cqw);
+  font-size: min(4.24cqw, 5.6cqh);
+  line-height: 1.22;
+  font-weight: 520;
+  letter-spacing: -0.03em;
+  text-align: left;
+  overflow: hidden;
+  background: #091b39;
+  border-radius: 1.1em;
+  box-shadow:
+    0 0 0 1px #ffffff3b,
+    0 1.4em 2.6em -1.2em #0009;
+  pointer-events: none;
+}
+.guard[data-step='2'] {
+  --glass: #ff977e;
+}
+.guard-radar {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: var(--glass);
+  background:
+    radial-gradient(circle at center, #497cff29, transparent 72%),
+    linear-gradient(144deg, #1d3764, transparent 52%), #08152b;
+  transition: color 0.45s;
+}
+.guard-radar::before,
+.guard-radar::after {
+  content: '';
+  position: absolute;
+  width: 196%;
+  aspect-ratio: 1;
+  z-index: -1;
+  border-radius: 50%;
+}
+.guard-radar::before {
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 5.6%,
+    currentColor 5.8% 6%,
+    transparent 6.2% 7.6%
+  );
+  opacity: 0.18;
+}
+.guard-radar::after {
+  background: conic-gradient(transparent 78%, currentColor);
+  opacity: 0.2;
+}
+.guard-badge {
+  width: 68%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0.1em 0.8em color-mix(in srgb, currentColor 36%, transparent));
+}
+.guard-glass {
+  width: 100%;
+}
+.guard-icon {
+  position: absolute;
+  width: 46%;
+  height: auto;
+  color: white;
+  stroke-width: 1.65;
+}
+.guard-sheet {
+  display: grid;
+  grid-template-rows: 19% minmax(0, 1fr) 20%;
+  padding: 3% 8% 8%;
+  background: linear-gradient(115deg, #fff, #eff4fb);
+  color: #101c30;
+}
+.guard-owner,
+.guard-row,
+.guard-edit,
+.guard-status {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+}
+.guard-sheet svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+.guard-owner {
+  border-bottom: 1px solid #152d5321;
+  font-size: 0.94em;
+  color: #3c5170;
+}
+.guard-owner span {
+  margin-left: auto;
+  font: 0.91em var(--mono);
+}
+.guard-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.65em;
+}
+.guard-body strong {
+  font-weight: 660;
+  font-size: 1.32em;
+  letter-spacing: -0.048em;
+  margin-bottom: 0.18em;
+}
+.guard-row {
+  gap: 0.4em;
+  font-size: 0.96em;
+}
+.guard-row svg:first-child,
+.guard-edit svg:first-child {
+  color: #455978;
+}
+.guard-row svg:last-child {
+  margin-left: auto;
+  color: #007453;
+}
+.guard-denied svg:last-child {
+  color: #bc4024;
+}
+.guard-edit {
+  position: relative;
+  border: 1px solid #c4cdd9;
+  padding: 0.72em;
+  border-radius: 0.6em;
+  background: white;
+}
+.guard-edit .guard-pointer {
+  position: absolute;
+  left: 72%;
+  top: 60%;
+  width: 1.55em;
+  height: 1.55em;
+  fill: #15213f;
+  stroke: white;
+  stroke-width: 1.35;
+  filter: drop-shadow(0 0.16em 0.12em #14204150);
+}
+.guard-body p {
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.guard-status {
+  justify-content: center;
+  border-radius: 0.65em;
+  font-weight: 625;
+  color: #00674a;
+  background: #d3f6e7;
+}
+.guard[data-step='1'] .guard-status {
+  color: #224ea0;
+  background: #dceaff;
+}
+.guard[data-step='2'] .guard-status {
+  color: #9f2e14;
+  background: #ffded3;
+}
+/* The player handles pauses and manual chapter changes for the whole frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .guard-radar::after {
+    animation: guard-sweep 6s linear infinite;
+  }
+  .guard-icon,
+  .guard-body > * {
+    animation: guard-arrive 0.55s var(--ease) backwards;
+  }
+  .guard-row:nth-child(2),
+  .guard-edit,
+  .guard-body p {
+    animation-delay: 0.52s;
+  }
+  .guard-row:nth-child(3) {
+    animation-delay: 1.45s;
+  }
+  .guard[data-step='2'] .guard-icon {
+    animation-delay: 1.95s;
+  }
+  .guard-pointer {
+    animation: guard-click 1.2s ease-in-out 0.9s backwards;
+  }
+  .guard-status {
+    animation: guard-arrive 0.5s var(--ease) 2.15s backwards;
+  }
+}
+@keyframes guard-sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes guard-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+}
+@keyframes guard-click {
+  0% {
+    opacity: 0;
+    transform: translate(1.9em, 2em);
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(0);
+  }
+  85% {
+    transform: scale(0.73);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
